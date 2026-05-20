@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AthletePlan">
+<meta name="theme-color" content="#0a0a0a">
+<title>AthletePlan</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#1DB954;--green-bg:rgba(29,185,84,0.12);
+  --amber:#F5A623;--amber-bg:rgba(245,166,35,0.12);
+  --blue:#4A90E2;--blue-bg:rgba(74,144,226,0.12);
+  --red:#E25454;--red-bg:rgba(226,84,84,0.12);
+  --bg:#0a0a0a;--surface:#141414;--surface2:#1c1c1c;--surface3:#242424;
+  --border:rgba(255,255,255,0.08);--text:#f0f0f0;--text2:#888;--text3:#555;
+  --radius:14px;--radius-sm:8px;
+  --font-display:'Barlow Condensed',sans-serif;--font-body:'Barlow',sans-serif;
+  --accent:#1DB954;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-body)}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.screen{display:none;flex:1;overflow-y:auto;padding-bottom:100px}
+.screen.active{display:block}
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,10,0.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;z-index:100;padding-bottom:max(env(safe-area-inset-bottom),16px);padding-top:8px}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px 4px;border:none;background:none;color:var(--text3);font-family:var(--font-body);font-size:9px;cursor:pointer;transition:color .2s}
+.nav-btn.active{color:var(--accent)}
+.nav-btn svg{width:20px;height:20px}
+.onboard{position:fixed;inset:0;background:var(--bg);z-index:999;display:flex;flex-direction:column;overflow-y:auto;padding-bottom:40px}
+.onboard.hidden{display:none}
+.ob-hero{padding:48px 28px 24px;background:linear-gradient(160deg,#0f1f2a,#0a0a0a)}
+.ob-logo{font-family:var(--font-display);font-size:13px;font-weight:700;color:var(--accent);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+.ob-title{font-family:var(--font-display);font-size:44px;font-weight:800;color:var(--text);line-height:1;margin-bottom:8px}
+.ob-sub{font-size:14px;color:var(--text2);line-height:1.5}
+.ob-steps{display:flex;gap:6px;padding:0 28px;margin:20px 0}
+.ob-step-dot{height:4px;flex:1;border-radius:99px;background:var(--surface3);transition:background .3s}
+.ob-step-dot.done{background:var(--accent)}
+.ob-step{display:none;padding:0 28px}
+.ob-step.active{display:block}
+.ob-step-label{font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.ob-step-title{font-family:var(--font-display);font-size:26px;font-weight:800;color:var(--text);margin-bottom:16px;line-height:1.1}
+.ob-field{margin-bottom:16px}
+.ob-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block}
+.ob-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:var(--font-body);font-size:15px;transition:border .2s}
+.ob-input:focus{outline:none;border-color:var(--accent)}
+.ob-input-row{display:flex;gap:10px}
+.ob-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.ob-chip{padding:7px 14px;border-radius:99px;border:1px solid var(--border);background:none;color:var(--text2);font-family:var(--font-body);font-size:13px;cursor:pointer;transition:all .2s}
+.ob-chip.selected{background:var(--accent);border-color:var(--accent);color:#000;font-weight:600}
+.ob-nav{display:flex;gap:10px;padding:20px 28px 0}
+.ob-btn-back{flex:1;padding:14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:none;color:var(--text2);font-family:var(--font-body);font-size:15px;font-weight:600;cursor:pointer}
+.ob-btn-next{flex:2;padding:14px;border-radius:var(--radius-sm);border:none;background:var(--accent);color:#000;font-family:var(--font-body);font-size:15px;font-weight:700;cursor:pointer}
+.sport-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.sport-card{background:var(--surface2);border:2px solid var(--border);border-radius:var(--radius-sm);padding:14px 10px;text-align:center;cursor:pointer;transition:all .2s}
+.sport-card.selected{border-color:var(--accent);background:rgba(29,185,84,0.08)}
+.sport-emoji{font-size:28px;margin-bottom:6px}
+.sport-name{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--text)}
+.header{padding:20px 20px 0;display:flex;align-items:center;justify-content:space-between}
+.header-title{font-family:var(--font-display);font-size:32px;font-weight:800;color:var(--text);line-height:1}
+.header-sub{font-size:13px;color:var(--text2);margin-top:2px}
+.logo-mark{font-family:var(--font-display);font-size:14px;font-weight:700;color:var(--accent);letter-spacing:1px;text-transform:uppercase}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin:14px 16px 0;overflow:hidden}
+.card-pad{padding:16px}
+.card-title{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--text)}
+.card-sub{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.4}
+.badge{display:inline-flex;align-items:center;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+.badge-gray{background:rgba(255,255,255,.06);color:var(--text2)}
+.pill-tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 16px 0;scrollbar-width:none}
+.pill-tabs::-webkit-scrollbar{display:none}
+.pill-tab{flex-shrink:0;padding:7px 14px;border-radius:99px;border:1px solid var(--border);background:none;color:var(--text2);font-family:var(--font-body);font-size:13px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.pill-tab.active{background:var(--accent);border-color:var(--accent);color:#000;font-weight:600}
+.ex-list{padding:0 16px}
+.ex-row{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.ex-row:last-child{border-bottom:none}
+.chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;margin-top:1px}
+.chk.done{background:var(--accent);border-color:var(--accent)}
+.chk.done::after{content:"checkmark";color:#000;font-size:0;font-weight:700}
+.chk.done{position:relative}
+.chk.done::before{content:"";position:absolute;width:6px;height:10px;border:2px solid #000;border-top:none;border-left:none;transform:rotate(45deg);margin-top:-2px}
+.ex-info{flex:1}
+.ex-name{font-size:14px;color:var(--text)}
+.ex-name.done{text-decoration:line-through;color:var(--text3)}
+.ex-tip{font-size:11px;color:var(--text3);margin-top:2px;font-style:italic}
+.ex-sets{font-size:12px;color:var(--text2);white-space:nowrap;margin-top:2px}
+.sec{font-family:var(--font-display);font-size:11px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);padding:14px 16px 6px}
+.prog-wrap{height:4px;background:var(--surface3);border-radius:99px;margin:10px 16px 0}
+.prog-bar{height:4px;border-radius:99px;background:var(--accent);transition:width .4s ease}
+.prog-label{font-size:11px;color:var(--text2);padding:6px 16px 0}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 0}
+.stat-card{background:var(--surface2);border-radius:var(--radius-sm);padding:12px}
+.stat-label{font-size:11px;color:var(--text2);margin-bottom:4px}
+.stat-val{font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--text);line-height:1}
+.stat-unit{font-size:11px;color:var(--text2)}
+.meal-block{padding:13px 16px;border-bottom:1px solid var(--border)}
+.meal-block:last-child{border-bottom:none}
+.meal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.meal-time{font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+.meal-kcal{font-size:11px;color:var(--text3)}
+.meal-name{font-size:14px;font-weight:600;color:var(--text);margin-bottom:3px}
+.meal-detail{font-size:12px;color:var(--text2);line-height:1.5}
+.macro-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.mpill{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600}
+.mp-p{background:var(--green-bg);color:var(--green)}
+.mp-c{background:var(--blue-bg);color:var(--blue)}
+.mp-f{background:var(--amber-bg);color:var(--amber)}
+.total-bar{padding:12px 16px;background:var(--surface2);display:flex;justify-content:space-between;align-items:center}
+.home-hero{margin:20px 16px 0;border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,0.06)}
+.home-hero-emoji{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:56px;opacity:.15}
+.home-hero-label{font-family:var(--font-display);font-size:13px;font-weight:600;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.home-hero-title{font-family:var(--font-display);font-size:28px;font-weight:800;color:var(--text);line-height:1.1}
+.home-hero-sub{font-size:13px;color:var(--text2);margin-top:6px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px 0}
+.quick-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;cursor:pointer;transition:background .2s}
+.quick-card:active{background:var(--surface2)}
+.quick-icon{font-size:22px;margin-bottom:8px}
+.quick-label{font-family:var(--font-display);font-size:15px;font-weight:700;color:var(--text)}
+.quick-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.weight-input-row{display:flex;gap:10px;align-items:center;padding:14px 16px 0}
+.weight-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text);font-family:var(--font-body);font-size:15px}
+.weight-input:focus{outline:none;border-color:var(--accent)}
+.btn-accent{background:var(--accent);color:#000;border:none;border-radius:var(--radius-sm);padding:10px 18px;font-family:var(--font-body);font-size:14px;font-weight:700;cursor:pointer}
+.weight-entry{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)}
+.weight-entry:last-child{border-bottom:none}
+.delta-up{color:var(--green);font-size:12px;font-weight:600}
+.delta-down{color:var(--red);font-size:12px;font-weight:600}
+.phase-row{display:flex;gap:8px;padding:14px 16px 0}
+.phase-btn{flex:1;padding:9px;border-radius:var(--radius-sm);border:1px solid var(--border);background:none;color:var(--text2);font-family:var(--font-body);font-size:12px;font-weight:600;cursor:pointer;text-align:center;transition:all .2s}
+.phase-btn.active{background:var(--accent);border-color:var(--accent);color:#000}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.settings-label{font-size:14px;color:var(--text)}
+.settings-val{font-size:12px;color:var(--text2);max-width:55%;text-align:right}
+.btn-red{padding:10px 18px;border-radius:var(--radius-sm);border:1px solid rgba(226,84,84,.3);background:none;color:var(--red);font-family:var(--font-body);font-size:14px;cursor:pointer}
+.amber-bg{background:var(--amber-bg)}
+.spacer{height:14px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ONBOARDING -->
+<div class="onboard" id="onboard">
+  <div class="ob-hero">
+    <div class="ob-logo">AthletePlan</div>
+    <div class="ob-title">Your sport.<br>Your plan.</div>
+    <div class="ob-sub">Answer a few questions and get a fully personalized training plan built for your sport and your body.</div>
+  </div>
+  <div class="ob-steps" id="ob-dots"></div>
+
+  <div class="ob-step active" id="ob-step-0">
+    <div class="ob-step-label">Step 1 of 5</div>
+    <div class="ob-step-title">Pick your sport</div>
+    <div class="sport-grid" id="sport-grid"></div>
+  </div>
+
+  <div class="ob-step" id="ob-step-1">
+    <div class="ob-step-label">Step 2 of 5</div>
+    <div class="ob-step-title">About you</div>
+    <div class="ob-field"><label class="ob-label">First name</label><input class="ob-input" id="ob-name" type="text" placeholder="e.g. Marcus" maxlength="30"></div>
+    <div class="ob-field">
+      <div class="ob-input-row">
+        <div style="flex:1"><label class="ob-label">Age</label><input class="ob-input" id="ob-age" type="number" placeholder="17" min="10" max="40"></div>
+        <div style="flex:1"><label class="ob-label">Height</label><input class="ob-input" id="ob-height" type="text" placeholder="5'10&quot;"></div>
+      </div>
+    </div>
+    <div class="ob-field">
+      <div class="ob-input-row">
+        <div style="flex:1"><label class="ob-label">Current weight (lbs)</label><input class="ob-input" id="ob-cweight" type="number" placeholder="160" min="80" max="400"></div>
+        <div style="flex:1"><label class="ob-label">Goal weight (lbs)</label><input class="ob-input" id="ob-gweight" type="number" placeholder="180" min="80" max="400"></div>
+      </div>
+    </div>
+    <div class="ob-field">
+      <label class="ob-label">Primary goal</label>
+      <div class="ob-chips" id="chips-goal">
+        <button class="ob-chip" data-val="gain">Gain weight &amp; muscle</button>
+        <button class="ob-chip" data-val="maintain">Maintain &amp; get stronger</button>
+        <button class="ob-chip" data-val="lean">Lean out &amp; stay athletic</button>
+      </div>
+    </div>
+    <div class="ob-field">
+      <label class="ob-label">Experience level</label>
+      <div class="ob-chips" id="chips-level">
+        <button class="ob-chip" data-val="beginner">Beginner</button>
+        <button class="ob-chip" data-val="intermediate">Intermediate</button>
+        <button class="ob-chip" data-val="advanced">Advanced</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ob-step" id="ob-step-2">
+    <div class="ob-step-label">Step 3 of 5</div>
+    <div class="ob-step-title">Schedule &amp; equipment</div>
+    <div class="ob-field"><label class="ob-label">Season / tryout date</label><input class="ob-input" id="ob-tryout" type="date"></div>
+    <div class="ob-field">
+      <label class="ob-label">Current schedule</label>
+      <div class="ob-chips" id="chips-schedule">
+        <button class="ob-chip" data-val="school">In school (limited time)</button>
+        <button class="ob-chip" data-val="summer">Summer / lots of free time</button>
+        <button class="ob-chip" data-val="offseason">Off-season</button>
+        <button class="ob-chip" data-val="inseason">In-season</button>
+      </div>
+    </div>
+    <div class="ob-field">
+      <label class="ob-label">Equipment available (select all)</label>
+      <div class="ob-chips" id="chips-equip">
+        <button class="ob-chip" data-val="dumbbells">Dumbbells</button>
+        <button class="ob-chip" data-val="barbell">Barbell &amp; rack</button>
+        <button class="ob-chip" data-val="bench">Bench</button>
+        <button class="ob-chip" data-val="pullup">Pull-up bar</button>
+        <button class="ob-chip" data-val="bands">Resistance bands</button>
+        <button class="ob-chip" data-val="box">Jump box</button>
+        <button class="ob-chip" data-val="treadmill">Treadmill</button>
+        <button class="ob-chip" data-val="bike">Stationary bike</button>
+        <button class="ob-chip" data-val="vest">Weighted vest</button>
+        <button class="ob-chip" data-val="gym">Full gym access</button>
+        <button class="ob-chip" data-val="pool">Pool</button>
+        <button class="ob-chip" data-val="track">Track</button>
+      </div>
+    </div>
+    <div class="ob-field">
+      <label class="ob-label">Training days per week</label>
+      <div class="ob-chips" id="chips-days">
+        <button class="ob-chip" data-val="3">3 days</button>
+        <button class="ob-chip" data-val="4">4 days</button>
+        <button class="ob-chip" data-val="5">5 days</button>
+        <button class="ob-chip" data-val="6">6 days</button>
+        <button class="ob-chip" data-val="7">Every day</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ob-step" id="ob-step-3">
+    <div class="ob-step-label">Step 4 of 5</div>
+    <div class="ob-step-title">Food &amp; nutrition</div>
+    <div class="ob-field">
+      <label class="ob-label">Dietary restrictions (select all)</label>
+      <div class="ob-chips" id="chips-restrict">
+        <button class="ob-chip" data-val="none">None</button>
+        <button class="ob-chip" data-val="noseafood">No seafood</button>
+        <button class="ob-chip" data-val="nobeef">No beef</button>
+        <button class="ob-chip" data-val="nopork">No pork</button>
+        <button class="ob-chip" data-val="nopb">No peanut butter</button>
+        <button class="ob-chip" data-val="vegetarian">Vegetarian</button>
+        <button class="ob-chip" data-val="vegan">Vegan</button>
+        <button class="ob-chip" data-val="halal">Halal</button>
+        <button class="ob-chip" data-val="lactose">Lactose intolerant</button>
+        <button class="ob-chip" data-val="glutenfree">Gluten free</button>
+      </div>
+    </div>
+    <div class="ob-field">
+      <label class="ob-label">Favorite foods (select all)</label>
+      <div class="ob-chips" id="chips-foods">
+        <button class="ob-chip" data-val="chicken">Chicken</button>
+        <button class="ob-chip" data-val="eggs">Eggs</button>
+        <button class="ob-chip" data-val="pasta">Pasta</button>
+        <button class="ob-chip" data-val="rice">Rice</button>
+        <button class="ob-chip" data-val="toast">Toast / Bagels</button>
+        <button class="ob-chip" data-val="cereal">Cereal / Granola</button>
+        <button class="ob-chip" data-val="dairy">Dairy (milk, yogurt)</button>
+        <button class="ob-chip" data-val="fruit">Fruit</button>
+        <button class="ob-chip" data-val="steak">Steak / Beef</button>
+        <button class="ob-chip" data-val="fish">Fish / Seafood</button>
+        <button class="ob-chip" data-val="pb">Peanut butter</button>
+        <button class="ob-chip" data-val="noodles">Noodles</button>
+        <button class="ob-chip" data-val="potatoes">Potatoes</button>
+        <button class="ob-chip" data-val="salad">Salads / Vegetables</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ob-step" id="ob-step-4">
+    <div class="ob-step-label">Step 5 of 5</div>
+    <div class="ob-step-title" id="ob-summary-title">Your plan is ready.</div>
+    <div id="ob-summary" style="background:var(--surface2);border-radius:var(--radius-sm);padding:16px;margin-bottom:16px;font-size:13px;color:var(--text2);line-height:2"></div>
+    <div style="font-size:13px;color:var(--text2)">You can edit any of this in Settings later.</div>
+  </div>
+
+  <div class="ob-nav">
+    <button class="ob-btn-back" id="ob-back" onclick="obBack()">Back</button>
+    <button class="ob-btn-next" id="ob-next" onclick="obNext()">Continue</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="header"><span class="logo-mark">AthletePlan</span><span class="badge badge-green" id="home-badge">Season soon</span></div>
+  <div class="home-hero" id="home-hero">
+    <div class="home-hero-emoji" id="home-emoji">🏅</div>
+    <div class="home-hero-label" id="home-label">Your plan</div>
+    <div class="home-hero-title">Train. Compete. Win.</div>
+    <div class="home-hero-sub" id="home-sub">Complete setup to get started</div>
+  </div>
+  <div class="quick-grid">
+    <div class="quick-card" onclick="goTo('workouts')"><div class="quick-icon">💪</div><div class="quick-label">Workouts</div><div class="quick-sub">Strength &amp; conditioning</div></div>
+    <div class="quick-card" onclick="goTo('skills')"><div class="quick-icon" id="skills-icon">🎯</div><div class="quick-label">Skills</div><div class="quick-sub">Sport-specific drills</div></div>
+    <div class="quick-card" onclick="goTo('nutrition')"><div class="quick-icon">🍽️</div><div class="quick-label">Nutrition</div><div class="quick-sub">Fuel your performance</div></div>
+    <div class="quick-card" onclick="goTo('progress')"><div class="quick-icon">📈</div><div class="quick-label">Progress</div><div class="quick-sub">Track your gains</div></div>
+  </div>
+  <div class="card">
+    <div class="card-pad">
+      <div class="card-title">Daily targets</div>
+      <div class="stat-grid" style="padding:10px 0 0">
+        <div class="stat-card"><div class="stat-label">Calories</div><div class="stat-val" id="ht-cal">—</div></div>
+        <div class="stat-card"><div class="stat-label">Protein</div><div class="stat-val" id="ht-prot">—</div></div>
+        <div class="stat-card"><div class="stat-label">Water</div><div class="stat-val">3–4<span class="stat-unit"> L</span></div></div>
+        <div class="stat-card"><div class="stat-label">Sleep</div><div class="stat-val">8–9<span class="stat-unit"> hrs</span></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- WORKOUTS -->
+<div id="screen-workouts" class="screen">
+  <div class="header"><div><div class="header-title">Workouts</div><div class="header-sub" id="workout-sub">Tap exercises to check off</div></div></div>
+  <div class="phase-row">
+    <button class="phase-btn active" id="phase-reg" onclick="setPhase('regular')">Regular</button>
+    <button class="phase-btn" id="phase-int" onclick="setPhase('intense')">High intensity</button>
+  </div>
+  <div class="pill-tabs" id="day-tabs"></div>
+  <div id="workout-content"></div>
+  <div class="spacer"></div>
+</div>
+
+<!-- SKILLS -->
+<div id="screen-skills" class="screen">
+  <div class="header"><div><div class="header-title">Skills</div><div class="header-sub" id="skills-sub">Sport-specific drills</div></div></div>
+  <div class="pill-tabs" id="skill-tabs"></div>
+  <div id="skill-content"></div>
+  <div class="spacer"></div>
+</div>
+
+<!-- NUTRITION -->
+<div id="screen-nutrition" class="screen">
+  <div class="header"><div><div class="header-title">Nutrition</div><div class="header-sub" id="nutr-sub">Personalized to your goals</div></div></div>
+  <div class="pill-tabs" id="meal-tabs">
+    <button class="pill-tab active" onclick="setMealTab('regular')">Training days</button>
+    <button class="pill-tab" onclick="setMealTab('game')">Game / Race day</button>
+    <button class="pill-tab" onclick="setMealTab('recovery')">Recovery days</button>
+  </div>
+  <div id="meal-content"></div>
+  <div class="spacer"></div>
+</div>
+
+<!-- PROGRESS -->
+<div id="screen-progress" class="screen">
+  <div class="header"><div><div class="header-title">Progress</div><div class="header-sub">Log weekly to track gains</div></div></div>
+  <div class="weight-input-row">
+    <input class="weight-input" id="weight-in" type="number" placeholder="Enter weight (lbs)" step="0.1">
+    <button class="btn-accent" onclick="logWeight()">Log</button>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="card-pad" style="padding-bottom:8px"><div class="card-title">Weight log</div><div class="card-sub" id="progress-target">Log every Monday morning</div></div>
+    <div style="padding:0 16px" id="weight-log"></div>
+  </div>
+  <div class="card">
+    <div class="card-pad"><div class="card-title">Milestones</div></div>
+    <div style="padding:0 16px" id="milestones"></div>
+    <div style="height:14px"></div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- SETTINGS -->
+<div id="screen-settings" class="screen">
+  <div class="header"><div><div class="header-title">Settings</div><div class="header-sub">Your profile</div></div></div>
+  <div class="card" style="margin-top:14px">
+    <div class="card-pad" style="padding-bottom:8px"><div class="card-title">Profile</div></div>
+    <div id="settings-profile"></div>
+  </div>
+  <div class="card">
+    <div class="card-pad">
+      <div class="card-title">Reset plan</div>
+      <div class="card-sub" style="margin-top:4px;margin-bottom:12px">Start fresh with a new sport or athlete. Clears all saved data.</div>
+      <button class="btn-red" onclick="resetApp()">Reset &amp; start over</button>
+    </div>
+  </div>
+  <div class="spacer"></div>
+</div>
+
+<!-- NAV -->
+<nav class="nav" id="main-nav" style="display:none">
+  <button class="nav-btn active" id="nav-home" onclick="goTo('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>Home
+  </button>
+  <button class="nav-btn" id="nav-workouts" onclick="goTo('workouts')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 17.5h11M3 12h18M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>Workout
+  </button>
+  <button class="nav-btn" id="nav-skills" onclick="goTo('skills')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M4.93 4.93l4.24 4.24M14.83 14.83l4.24 4.24M14.83 9.17l4.24-4.24M4.93 19.07l4.24-4.24"/></svg>Skills
+  </button>
+  <button class="nav-btn" id="nav-nutrition" onclick="goTo('nutrition')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>Food
+  </button>
+  <button class="nav-btn" id="nav-progress" onclick="goTo('progress')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22,12 18,12 15,21 9,3 6,12 2,12"/></svg>Progress
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="goTo('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Settings
+  </button>
+</nav>
+</div>
+
+<script>
+// ── HELPERS ──────────────────────────────────────────────────────────
+function lsGet(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+// ── SPORT DEFINITIONS ─────────────────────────────────────────────────
+var SPORTS={
+  basketball:{name:'Basketball',emoji:'🏀',color:'#E85D04',grad:'linear-gradient(135deg,#1a0a00,#0a0a0a)',focus:'Explosiveness, court IQ, vertical',skillLabel:'Court skills'},
+  football:{name:'Football',emoji:'🏈',color:'#2D6A4F',grad:'linear-gradient(135deg,#001a0d,#0a0a0a)',focus:'Strength, speed, power',skillLabel:'Position drills'},
+  soccer:{name:'Soccer',emoji:'⚽',color:'#2196F3',grad:'linear-gradient(135deg,#001a2e,#0a0a0a)',focus:'Endurance, agility, technique',skillLabel:'Technical skills'},
+  baseball:{name:'Baseball',emoji:'⚾',color:'#C0392B',grad:'linear-gradient(135deg,#1a0000,#0a0a0a)',focus:'Rotational power, arm strength',skillLabel:'Baseball skills'},
+  softball:{name:'Softball',emoji:'🥎',color:'#E91E63',grad:'linear-gradient(135deg,#1a0010,#0a0a0a)',focus:'Rotational power, speed',skillLabel:'Softball skills'},
+  track:{name:'Track & Field',emoji:'🏃',color:'#FF6F00',grad:'linear-gradient(135deg,#1a0800,#0a0a0a)',focus:'Speed, power, endurance',skillLabel:'Track drills'},
+  swimming:{name:'Swimming',emoji:'🏊',color:'#0077B6',grad:'linear-gradient(135deg,#001220,#0a0a0a)',focus:'Technique, endurance, stroke',skillLabel:'Swim technique'},
+  tennis:{name:'Tennis',emoji:'🎾',color:'#8BC34A',grad:'linear-gradient(135deg,#0a1a00,#0a0a0a)',focus:'Footwork, explosiveness',skillLabel:'Tennis drills'},
+  volleyball:{name:'Volleyball',emoji:'🏐',color:'#FF9800',grad:'linear-gradient(135deg,#1a0d00,#0a0a0a)',focus:'Vertical jump, arm speed',skillLabel:'Court skills'},
+  wrestling:{name:'Wrestling',emoji:'🤼',color:'#9C27B0',grad:'linear-gradient(135deg,#100018,#0a0a0a)',focus:'Full-body strength, cardio',skillLabel:'Wrestling drills'},
+  lacrosse:{name:'Lacrosse',emoji:'🥍',color:'#00BCD4',grad:'linear-gradient(135deg,#001518,#0a0a0a)',focus:'Speed, stick skills, endurance',skillLabel:'Lacrosse skills'},
+  hockey:{name:'Hockey',emoji:'🏒',color:'#607D8B',grad:'linear-gradient(135deg,#080d10,#0a0a0a)',focus:'Skating power, stick handling',skillLabel:'Hockey drills'},
+  golf:{name:'Golf',emoji:'⛳',color:'#388E3C',grad:'linear-gradient(135deg,#001a08,#0a0a0a)',focus:'Rotational power, flexibility',skillLabel:'Golf drills'},
+  gymnastics:{name:'Gymnastics',emoji:'🤸',color:'#E91E63',grad:'linear-gradient(135deg,#1a001a,#0a0a0a)',focus:'Strength, flexibility, control',skillLabel:'Gymnastics skills'},
+  mma:{name:'MMA / Boxing',emoji:'🥊',color:'#D32F2F',grad:'linear-gradient(135deg,#1a0000,#0a0a0a)',focus:'Full-body power, technique',skillLabel:'Combat drills'},
+  crossfit:{name:'CrossFit',emoji:'🏋️',color:'#F44336',grad:'linear-gradient(135deg,#1a0500,#0a0a0a)',focus:'Functional strength, conditioning',skillLabel:'CF movements'}
+};
+
+// ── WORKOUT DATA ───────────────────────────────────────────────────────
+function mkDay(label,title,sub,badge,sections){return{label:label,title:title,sub:sub,badge:badge,sections:sections};}
+function mkSec(name,items){return{name:name,items:items};}
+function mkEx(n,s,t){return{n:n,s:s,t:t||''};}
+
+var WORKOUTS={
+  basketball:[
+    mkDay('Mon','Upper body push','Chest · Shoulders · Triceps','strength',[
+      mkSec('Warm-up',[mkEx('Arm circles + jumping jacks','5 min'),mkEx('Light dumbbell warm-up','2x15')]),
+      mkSec('Main lifts',[mkEx('Dumbbell bench press','4x8-10','Control the descent'),mkEx('Shoulder press','3x10'),mkEx('Incline dumbbell press','3x10'),mkEx('Tricep kickbacks','3x12'),mkEx('Push-up burnout','Max reps')])
+    ]),
+    mkDay('Tue','Lower body strength','Legs · Glutes · Explosiveness','strength',[
+      mkSec('Warm-up',[mkEx('Treadmill jog or bike','5 min'),mkEx('Leg swings','2x10 each')]),
+      mkSec('Main lifts',[mkEx('Goblet squat','4x10-12','Drive through heels'),mkEx('Romanian deadlift','3x10','Hinge at hip'),mkEx('Split squat','3x10 each','Knee tracks over toe'),mkEx('Box jumps','4x5','Land soft, full extension'),mkEx('Calf raises','3x15')])
+    ]),
+    mkDay('Wed','Upper body pull','Back · Biceps · Grip','strength',[
+      mkSec('Main lifts',[mkEx('Bent-over row','4x10','Squeeze shoulder blades'),mkEx('Single-arm row','3x10 each'),mkEx('Bicep curls','3x12'),mkEx('Hammer curls','3x12'),mkEx('Face pulls','3x15','Shoulder health')])
+    ]),
+    mkDay('Thu','Lower body power','Explosive movements · Athletic','strength',[
+      mkSec('Main lifts',[mkEx('Sumo squat','4x10'),mkEx('Walking lunges','3x12 each'),mkEx('Box jumps max height','4x5'),mkEx('Step-ups','3x10 each'),mkEx('Calf raises','3x15')])
+    ]),
+    mkDay('Fri','Full body strength','Compound movements','strength',[
+      mkSec('Main lifts',[mkEx('Dumbbell thrusters','4x8','Squat to press in one motion'),mkEx('Deadlift','4x8'),mkEx('Push-up to row','3x10'),mkEx('Farmer carries','3x20m'),mkEx('Plank hold','3x45 sec')])
+    ]),
+    mkDay('Sat','Full body circuit','Conditioning + strength endurance','strength',[
+      mkSec('3 rounds, 90 sec rest',[mkEx('Thrusters','10 reps'),mkEx('Box jumps','5 reps'),mkEx('Bent-over row','10 reps'),mkEx('Treadmill sprint','30 sec')])
+    ]),
+    mkDay('Sun','Rest & recovery','Eat · Sleep · Recover','rest',[
+      mkSec('Recovery checklist',[mkEx('Hit calorie goal','—'),mkEx('8-9 hrs sleep','—'),mkEx('Light walk or stretch','20 min'),mkEx('Foam roll major muscles','10 min')])
+    ])
+  ],
+  football:[
+    mkDay('Mon','Heavy lower body','Squats · Power · Strength','strength',[
+      mkSec('Main lifts',[mkEx('Back squat','5x5','Break parallel, brace core'),mkEx('Romanian deadlift','4x8'),mkEx('Walking lunges','3x12 each'),mkEx('Box jumps','4x5','Simulate first-step burst'),mkEx('Hip thrust','3x12','Full glute activation')])
+    ]),
+    mkDay('Tue','Upper body strength','Press · Pull · Power','strength',[
+      mkSec('Main lifts',[mkEx('Bench press','5x5','Controlled descent, explosive press'),mkEx('Weighted pull-ups','4x6'),mkEx('Overhead press','3x8'),mkEx('DB row','3x10 each'),mkEx('Tricep pushdown','3x12')])
+    ]),
+    mkDay('Wed','Speed & agility','Sprint mechanics · Footwork','cardio',[
+      mkSec('Conditioning',[mkEx('40-yard dash practice','6 reps','Drive phase first 10 yards'),mkEx('5-10-5 shuttle','5 reps','Low start, touch each line'),mkEx('Cone agility drills','4 sets'),mkEx('Hill sprints','6x20 sec','Max effort')])
+    ]),
+    mkDay('Thu','Power & explosiveness','Olympic-style movements','strength',[
+      mkSec('Main lifts',[mkEx('Power clean','4x4','Triple extension: ankle, knee, hip'),mkEx('Trap bar deadlift','4x5'),mkEx('Jump squat','3x6'),mkEx('Broad jumps','3x5'),mkEx('Sled push (if avail)','4x20m')])
+    ]),
+    mkDay('Fri','Upper body auxiliary','Shoulder health · Arms','strength',[
+      mkSec('Lifts',[mkEx('Incline bench','4x8'),mkEx('Cable or band row','3x12'),mkEx('Face pulls','3x15','Essential for shoulder health'),mkEx('Hammer curls','3x12'),mkEx('Tricep dips','3x12')])
+    ]),
+    mkDay('Sat','Full body conditioning','Game-fitness circuit','cardio',[
+      mkSec('4 rounds',[mkEx('Power clean','5 reps'),mkEx('Sprint 40 yards','1 rep'),mkEx('Push-ups','15 reps'),mkEx('Squat jumps','8 reps'),mkEx('Rest','2 min')])
+    ]),
+    mkDay('Sun','Rest & recovery','Sleep · Eat · Recover','rest',[
+      mkSec('Recovery',[mkEx('Protein-rich meal','—'),mkEx('8-9 hrs sleep','—'),mkEx('Ice bath or contrast shower','—'),mkEx('Stretch major muscle groups','15 min')])
+    ])
+  ],
+  soccer:[
+    mkDay('Mon','Leg strength + power','Quads · Hamstrings · Glutes','strength',[
+      mkSec('Main lifts',[mkEx('Bulgarian split squat','4x10 each','Mimics push-off when cutting'),mkEx('Romanian deadlift','3x10'),mkEx('Lateral band walks','3x15 each','Hip abductor strength'),mkEx('Box jumps','3x6'),mkEx('Calf raises','3x20','Ankle strength for kicking')])
+    ]),
+    mkDay('Tue','Aerobic base','Steady-state cardio + core','cardio',[
+      mkSec('Conditioning',[mkEx('20-min tempo run','75% max HR','Can hold a conversation but working hard'),mkEx('Plank hold','3x60 sec'),mkEx('Side plank','3x45 sec each'),mkEx('Russian twist','3x20')])
+    ]),
+    mkDay('Wed','Upper body + core','Stability · Strength','strength',[
+      mkSec('Main lifts',[mkEx('Push-ups','4x12'),mkEx('DB shoulder press','3x10'),mkEx('Bent-over row','3x10'),mkEx('Bicycle crunches','3x30'),mkEx('Dead bug','3x10 each')])
+    ]),
+    mkDay('Thu','Speed + agility','Game-speed movements','cardio',[
+      mkSec('Conditioning',[mkEx('Sprint intervals 10x30m','Full effort','60 sec rest between'),mkEx('Ladder drills','5 min'),mkEx('5-cone drill','6 reps'),mkEx('Zig-zag runs','4x30m')])
+    ]),
+    mkDay('Fri','Full body strength','Compound movements','strength',[
+      mkSec('Main lifts',[mkEx('Squat','4x8'),mkEx('Single-leg deadlift','3x10 each','Balance and hip stability'),mkEx('Pull-ups','3x8'),mkEx('Dumbbell press','3x10'),mkEx('Farmer carries','3x20m')])
+    ]),
+    mkDay('Sat','HIIT conditioning','Match fitness','cardio',[
+      mkSec('4 rounds, 2 min rest',[mkEx('Sprint 30m','x4'),mkEx('Defensive shuffle','20m each way'),mkEx('Jump headers','x10'),mkEx('Push-ups','15 reps')])
+    ]),
+    mkDay('Sun','Rest & recovery','Active recovery or rest','rest',[
+      mkSec('Recovery',[mkEx('Light 15-min jog or walk','Optional'),mkEx('Full-body stretch','20 min','Focus on hip flexors and hamstrings'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  baseball:[
+    mkDay('Mon','Lower body power','Hip drive · Leg strength','strength',[
+      mkSec('Main lifts',[mkEx('Trap bar deadlift','4x5','Explosive pull, hinge for hitting'),mkEx('Split squat','3x10 each'),mkEx('Hip thrust','4x10','Rotational base power'),mkEx('Lateral step-ups','3x10 each'),mkEx('Single-leg calf raise','3x15 each')])
+    ]),
+    mkDay('Tue','Rotational power','Core · Shoulder · Rotation','strength',[
+      mkSec('Main lifts',[mkEx('Med ball rotational throw','4x8 each','Hip-to-shoulder sequence'),mkEx('Cable wood chop','3x12 each'),mkEx('Pallof press','3x12 each','Anti-rotation core'),mkEx('Band pull-apart','3x20','Shoulder health'),mkEx('External rotation band','3x15 each','Rotator cuff')])
+    ]),
+    mkDay('Wed','Upper body strength','Shoulder health focus','strength',[
+      mkSec('Main lifts',[mkEx('DB bench press','4x10'),mkEx('Prone row','3x12'),mkEx('Face pulls','3x20','Non-negotiable for throwers'),mkEx('Tricep pushdown','3x12'),mkEx('Wrist curls + reverse curls','3x15','Grip and forearm strength')])
+    ]),
+    mkDay('Thu','Speed & agility','Base speed · Reaction','cardio',[
+      mkSec('Conditioning',[mkEx('90-foot sprint','8 reps','Drive phase out of stance'),mkEx('Lateral shuffle','4x20m'),mkEx('Reaction start drills','5 reps'),mkEx('Jump rope','3x60 sec')])
+    ]),
+    mkDay('Fri','Full body power','Compound strength','strength',[
+      mkSec('Main lifts',[mkEx('Squat','4x6'),mkEx('Pull-ups','3x8'),mkEx('Farmer carries','3x20m'),mkEx('Med ball slam','3x10','Full extension, slam hard')])
+    ]),
+    mkDay('Sat','Conditioning + core','Functional fitness','cardio',[
+      mkSec('3 rounds',[mkEx('Broad jumps','5 reps'),mkEx('Sprint 60 feet','4 reps'),mkEx('Rotational core circuit','10 min'),mkEx('Rest','2 min')])
+    ]),
+    mkDay('Sun','Rest & arm care','Recovery day','rest',[
+      mkSec('Recovery',[mkEx('Band arm care routine','10 min','Circles, pull-aparts, rotations'),mkEx('Full body stretch','15 min'),mkEx('Ice throwing arm if sore','10-15 min'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  softball:[
+    mkDay('Mon','Lower body power','Speed · Hip drive','strength',[
+      mkSec('Main lifts',[mkEx('Trap bar deadlift','4x5'),mkEx('Split squat','3x10 each'),mkEx('Hip thrust','4x10','Power for pitching and hitting'),mkEx('Lateral step-up','3x10 each'),mkEx('Sprint 60 feet','6 reps','Base speed work')])
+    ]),
+    mkDay('Tue','Rotational power','Hitting · Pitching mechanics','strength',[
+      mkSec('Main lifts',[mkEx('Med ball rotational wall throw','4x8 each'),mkEx('Cable wood chop','3x12 each'),mkEx('Pallof press','3x12 each'),mkEx('Band pull-apart','3x20','Shoulder health'),mkEx('External rotation band','3x15 each')])
+    ]),
+    mkDay('Wed','Conditioning + speed','Agility · Game fitness','cardio',[
+      mkSec('Session',[mkEx('Base-running sprint circuits','6 reps full bases'),mkEx('Reaction start drills','5 reps'),mkEx('Ladder footwork','10 min'),mkEx('Jump rope','3x60 sec')])
+    ]),
+    mkDay('Thu','Upper body strength','Shoulder health · Arms','strength',[
+      mkSec('Main lifts',[mkEx('DB bench press','4x10'),mkEx('Prone row','3x12'),mkEx('Face pulls','3x20'),mkEx('Wrist curls + reverse','3x15'),mkEx('Overhead tricep extension','3x12')])
+    ]),
+    mkDay('Fri','Full body power','Compound strength','strength',[
+      mkSec('Main lifts',[mkEx('Squat','4x8'),mkEx('Pull-ups','3x8'),mkEx('Farmer carries','3x20m'),mkEx('Med ball slam','3x10'),mkEx('Broad jump','3x5')])
+    ]),
+    mkDay('Sat','Conditioning','Endurance + agility','cardio',[
+      mkSec('Session',[mkEx('20 min tempo run or intervals','—'),mkEx('Defensive shuffle drills','4x30 sec'),mkEx('Core circuit','3 rounds')])
+    ]),
+    mkDay('Sun','Rest & arm care','Recovery day','rest',[
+      mkSec('Recovery',[mkEx('Arm care band routine','10 min'),mkEx('Full body stretch','15 min'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  track:[
+    mkDay('Mon','Speed work','Sprint mechanics · Acceleration','cardio',[
+      mkSec('Warm-up',[mkEx('A-skips','2x20m','High knee, push the ground away'),mkEx('B-skips','2x20m'),mkEx('Leg swings','2x10 each')]),
+      mkSec('Sprint session',[mkEx('Acceleration runs 30m','6x30m','Drive phase — low angle, powerful strides'),mkEx('Flying 40s','4 reps','Hit max velocity in fly zone'),mkEx('Rest between reps','3-4 min','Full recovery = quality speed')])
+    ]),
+    mkDay('Tue','Lower body strength','Power · Strength · Plyos','strength',[
+      mkSec('Main lifts',[mkEx('Back squat','4x5','Sprint-specific strength'),mkEx('Romanian deadlift','3x8'),mkEx('Hip thrust','4x10','Glute power for drive phase'),mkEx('Single-leg box jump','3x5 each'),mkEx('Bounding','3x20m','Maximum horizontal distance')])
+    ]),
+    mkDay('Wed','Tempo runs','Aerobic base · Form','cardio',[
+      mkSec('Session',[mkEx('Tempo 200m at 75% effort','6-8 reps','60 sec rest between'),mkEx('Sprint drills (A-skip, B-skip, carioca)','10 min')])
+    ]),
+    mkDay('Thu','Upper body + core','Power transfer · Stability','strength',[
+      mkSec('Main lifts',[mkEx('Bench press','3x8','Arm drive in sprinting'),mkEx('Seated row','3x10'),mkEx('Face pulls','3x15'),mkEx('Plank hold','3x60 sec'),mkEx('Hanging leg raise','3x12','Hip flexor and core strength')])
+    ]),
+    mkDay('Fri','Race simulation','Start practice · Speed','cardio',[
+      mkSec('Session',[mkEx('Block starts (if available)','8 reps','First 3 steps are everything'),mkEx('60m race-pace runs','4 reps','5 min rest'),mkEx('Acceleration ladder','3 reps','10m, 20m, 30m, 40m')])
+    ]),
+    mkDay('Sat','Long run / Event work','Endurance or field event','cardio',[
+      mkSec('Session',[mkEx('Easy 30-40 min run','Zone 2 pace','Building aerobic base'),mkEx('Long jump approach runs','6 reps'),mkEx('High jump approach','6 reps')])
+    ]),
+    mkDay('Sun','Rest & recovery','Light movement only','rest',[
+      mkSec('Recovery',[mkEx('Walk 20-30 min','Easy pace'),mkEx('Full stretch routine','20 min','Hips, hamstrings, calves'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  swimming:[
+    mkDay('Mon','Dryland strength','Shoulder health · Core','strength',[
+      mkSec('Main lifts',[mkEx('Pull-ups','4x8','Lat activation critical for pulling'),mkEx('Dumbbell row','3x10 each'),mkEx('Face pulls','3x20','Shoulder health — never skip'),mkEx('Rotator cuff band work','3x15 each'),mkEx('Plank','3x60 sec'),mkEx('Dead bug','3x10 each')])
+    ]),
+    mkDay('Tue','Pool — endurance','Aerobic base · Technique','cardio',[
+      mkSec('Swim session',[mkEx('400m warm-up (easy)','1x400m','Any stroke, relax'),mkEx('Main set: 4x200m at 80% effort','30 sec rest','Focus on breathing pattern'),mkEx('Kick set: 4x50m with board','15 sec rest','Strong ankle drive'),mkEx('Cool down 200m easy','1x200m')])
+    ]),
+    mkDay('Wed','Dryland power','Explosive strength','strength',[
+      mkSec('Main lifts',[mkEx('Push-ups wide + narrow','4x15'),mkEx('Squat jumps','3x8','Power for turns and starts'),mkEx('Lat pulldown or band pulldown','4x10'),mkEx('Core circuit','3 rounds'),mkEx('Flutter kicks','3x30 sec')])
+    ]),
+    mkDay('Thu','Pool — speed','Sprints · Turns · Starts','cardio',[
+      mkSec('Swim session',[mkEx('200m warm-up','Easy'),mkEx('Speed set: 8x50m at race pace','45 sec rest','Every rep max effort'),mkEx('Underwater dolphin kicks','4x25m','Streamline off every wall'),mkEx('Turn practice','10 reps','Approach speed into the wall')])
+    ]),
+    mkDay('Fri','Dryland full body','Strength + flexibility','strength',[
+      mkSec('Main lifts',[mkEx('Deadlift','3x6','Full posterior chain'),mkEx('DB bench press','3x10'),mkEx('Seated row','3x10'),mkEx('Hip flexor stretch','3x60 sec each','Flexibility improves kick'),mkEx('Shoulder flexibility routine','10 min')])
+    ]),
+    mkDay('Sat','Long swim','Distance · Endurance','cardio',[
+      mkSec('Swim session',[mkEx('Easy 1500-2000m continuous','Moderate pace','Build aerobic base, focus on stroke count')])
+    ]),
+    mkDay('Sun','Rest & recovery','Let the body adapt','rest',[
+      mkSec('Recovery',[mkEx('Shoulder stretch routine','15 min'),mkEx('Foam roll back and hips','10 min'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  tennis:[
+    mkDay('Mon','Lower body power','Lateral quickness · Leg drive','strength',[
+      mkSec('Main lifts',[mkEx('Lateral band walks','3x20 each','Hip abductor for side movement'),mkEx('Split squat','4x10 each'),mkEx('Lateral box jump','3x6 each','Simulate court movement'),mkEx('Calf raises','3x20','Spring off the ground faster'),mkEx('Hip thrust','3x12')])
+    ]),
+    mkDay('Tue','Upper body power','Serve power · Groundstrokes','strength',[
+      mkSec('Main lifts',[mkEx('DB shoulder press','4x10','Serve mechanics strength'),mkEx('Forearm pronation/supination','3x15 each','Racket head speed'),mkEx('Wrist curls + reverse','3x15','Grip and wrist stability'),mkEx('Rotational med ball throw','4x8 each'),mkEx('Face pulls','3x20','Shoulder health')])
+    ]),
+    mkDay('Wed','Footwork & conditioning','Court movement · Speed','cardio',[
+      mkSec('Session',[mkEx('Ladder drills','10 min'),mkEx('Split step + sprint drill','4x10 reps','Practice split step timing'),mkEx('Suicide sprints baseline to service line','6 reps'),mkEx('Jump rope','3x90 sec')])
+    ]),
+    mkDay('Thu','Core & rotational','Shot power transfer','strength',[
+      mkSec('Main lifts',[mkEx('Cable wood chop','3x12 each','Replicate groundstroke rotation'),mkEx('Pallof press','3x12 each'),mkEx('Russian twist','3x20'),mkEx('Plank hold','3x60 sec'),mkEx('Side plank','3x45 sec each')])
+    ]),
+    mkDay('Fri','Full body strength','General athletic strength','strength',[
+      mkSec('Main lifts',[mkEx('Squat','4x8'),mkEx('Pull-ups','3x8'),mkEx('DB bench press','3x10'),mkEx('Bent-over row','3x10'),mkEx('Farmer carries','3x20m','Grip and stability')])
+    ]),
+    mkDay('Sat','Match simulation','Conditioning + agility','cardio',[
+      mkSec('Session',[mkEx('Agility cone drills','15 min'),mkEx('Court sprints baseline to net and back','10 reps','90 sec rest between'),mkEx('Recovery jog','10 min')])
+    ]),
+    mkDay('Sun','Rest & recovery','Arm care · Stretch','rest',[
+      mkSec('Recovery',[mkEx('Wrist + elbow stretch routine','10 min'),mkEx('Shoulder recovery band work','10 min'),mkEx('Full body stretch','15 min'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  volleyball:[
+    mkDay('Mon','Lower body power','Vertical jump · Explosiveness','strength',[
+      mkSec('Main lifts',[mkEx('Back squat','4x6','Build the base for jumping'),mkEx('Romanian deadlift','3x10'),mkEx('Box jumps max height','4x5','Reset fully between reps'),mkEx('Depth drops + jump','3x5','Step off, land, immediately explode'),mkEx('Calf raises','3x20','Spring mechanics')])
+    ]),
+    mkDay('Tue','Upper body + arm speed','Shoulder health','strength',[
+      mkSec('Main lifts',[mkEx('DB shoulder press','4x10'),mkEx('Face pulls','3x20','Shoulder longevity'),mkEx('External rotation band','3x15 each'),mkEx('Push-ups','4x15'),mkEx('Tricep pushdown','3x12')])
+    ]),
+    mkDay('Wed','Court conditioning','Movement patterns · Footwork','cardio',[
+      mkSec('Session',[mkEx('Defensive shuffle drills','4x30 sec','Stay low, never cross feet'),mkEx('Approach jump practice','3x10','3-step or 4-step approach'),mkEx('Sprint + stop + shuffle','5 sets'),mkEx('Jump rope','3x90 sec')])
+    ]),
+    mkDay('Thu','Core & rotational power','Hitting power · Stability','strength',[
+      mkSec('Main lifts',[mkEx('Med ball overhead slam','3x10','Simulates hitting motion'),mkEx('Rotational med ball throw','3x8 each'),mkEx('Plank hold','3x60 sec'),mkEx('Hollow body hold','3x30 sec','Core for jumping'),mkEx('Dead bug','3x10 each')])
+    ]),
+    mkDay('Fri','Full body strength','Compound movements','strength',[
+      mkSec('Main lifts',[mkEx('Squat','4x8'),mkEx('Pull-ups','3x8'),mkEx('Incline press','3x10'),mkEx('Bent-over row','3x10'),mkEx('Single-leg RDL','3x10 each','Landing stability')])
+    ]),
+    mkDay('Sat','Jump training','Vertical focus','strength',[
+      mkSec('Plyometric session',[mkEx('Counter-movement jumps','5x5','Dip fast, explode fast'),mkEx('Approach jumps','3x8','Game-realistic'),mkEx('Broad jumps','3x5'),mkEx('Lateral bounds','3x8 each','Block and cover movement')])
+    ]),
+    mkDay('Sun','Rest & recovery','Shoulder care · Sleep','rest',[
+      mkSec('Recovery',[mkEx('Shoulder band routine','10 min'),mkEx('Hip flexor stretch','3x60 sec each'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  wrestling:[
+    mkDay('Mon','Upper body strength','Grip · Pull · Push','strength',[
+      mkSec('Main lifts',[mkEx('Weighted pull-ups','5x5','Control is grip control in wrestling'),mkEx('Bench press','4x6'),mkEx('DB row','4x10 each'),mkEx('Farmer carries','4x20m','Grip endurance'),mkEx('Wrist roller','3x2 min','Forearm and grip')])
+    ]),
+    mkDay('Tue','Leg strength + sprawl','Explosive legs · Hip power','strength',[
+      mkSec('Main lifts',[mkEx('Squat','5x5','Full depth for wrestling stance'),mkEx('Hip thrust','4x10','Hip extension for shots'),mkEx('Box jumps','3x6'),mkEx('Broad jumps','3x5','Penetration step power'),mkEx('Step-ups','3x10 each')])
+    ]),
+    mkDay('Wed','Grappling conditioning','Cardio · Endurance','cardio',[
+      mkSec('Session',[mkEx('Penetration shot drill','3x10 each leg','Drop fast, drive through'),mkEx('Sprawl drill','3x10','Fast hips back, chest down'),mkEx('Level-change drill','3x20 reps'),mkEx('Rope climb (if avail)','5 reps'),mkEx('Treadmill incline walk','20 min','Aerobic base')])
+    ]),
+    mkDay('Thu','Core & functional','Bridging · Hip escapes','strength',[
+      mkSec('Main lifts',[mkEx('Wrestler bridge hold','3x60 sec','Neck and spine strength'),mkEx('Hip escape drill','3x10 each'),mkEx('Plank hold','3x60 sec'),mkEx('Dead bug','3x12 each'),mkEx('Turkish get-up','3x5 each','Total body control')])
+    ]),
+    mkDay('Fri','Power + speed','Explosive compound','strength',[
+      mkSec('Main lifts',[mkEx('Power clean','4x4','Triple extension — driving force'),mkEx('Deadlift','4x5'),mkEx('Push press','3x6'),mkEx('Lateral bound','3x8 each'),mkEx('Med ball slam','3x10')])
+    ]),
+    mkDay('Sat','Match simulation','Round-based conditioning','cardio',[
+      mkSec('Rounds',[mkEx('2 min hard circuit (shoot, sprawl, spin)','4 rounds','90 sec rest between'),mkEx('Ladder agility','5 min'),mkEx('Jump rope','3x3 min','Rest 1 min between')])
+    ]),
+    mkDay('Sun','Rest & recovery','Flexibility · Recovery','rest',[
+      mkSec('Recovery',[mkEx('Full body flexibility routine','20 min','Hips, shoulders, neck'),mkEx('Contrast shower','—','2 min hot, 30 sec cold, repeat 3x'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  lacrosse:[
+    mkDay('Mon','Lower body strength','Speed · Power · Cutting','strength',[
+      mkSec('Main lifts',[mkEx('Squat','4x8'),mkEx('Romanian deadlift','3x10'),mkEx('Lateral step-up','3x10 each','Side-movement power'),mkEx('Box jumps','3x6'),mkEx('Calf raises','3x20')])
+    ]),
+    mkDay('Tue','Upper body + stick power','Shooting · Passing arms','strength',[
+      mkSec('Main lifts',[mkEx('Pull-ups','4x8'),mkEx('DB shoulder press','3x10'),mkEx('Rotational med ball throw','4x8 each','Replicate shooting motion'),mkEx('Wrist curls','3x15','Stick control'),mkEx('Face pulls','3x20')])
+    ]),
+    mkDay('Wed','Speed + agility','Lacrosse-specific movement','cardio',[
+      mkSec('Session',[mkEx('20m sprint + dodge','6 reps'),mkEx('5-cone agility','6 reps'),mkEx('Defensive shuffle + sprint','5 sets'),mkEx('200m intervals','6 reps at 85%','90 sec rest')])
+    ]),
+    mkDay('Thu','Core + rotational','Checking power · Stability','strength',[
+      mkSec('Main lifts',[mkEx('Cable wood chop','3x12 each'),mkEx('Russian twist','3x20'),mkEx('Plank','3x60 sec'),mkEx('Dead bug','3x10 each'),mkEx('Single-leg RDL','3x10 each')])
+    ]),
+    mkDay('Fri','Full body power','Compound movements','strength',[
+      mkSec('Main lifts',[mkEx('Trap bar deadlift','4x5'),mkEx('Push press','3x8'),mkEx('Single-arm row','3x10 each'),mkEx('Farmer carries','3x20m'),mkEx('Med ball slam','3x10')])
+    ]),
+    mkDay('Sat','Endurance run','Aerobic base','cardio',[
+      mkSec('Session',[mkEx('20-30 min tempo run','75% effort','Game pace endurance'),mkEx('Sprint finisher','4x60m')])
+    ]),
+    mkDay('Sun','Rest & recovery','Arm care · Stretch','rest',[
+      mkSec('Recovery',[mkEx('Shoulder stretch routine','10 min'),mkEx('Hip flexor stretch','3x60 sec each'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  hockey:[
+    mkDay('Mon','Skating power','Leg strength · Hip drive','strength',[
+      mkSec('Main lifts',[mkEx('Lateral squat','4x10 each','Mimics push-off in skating stride'),mkEx('Hip thrust','4x10','Glute power for stride'),mkEx('Single-leg deadlift','3x10 each'),mkEx('Lateral bound','4x8 each','Replicate skating stride'),mkEx('Calf raises','3x20')])
+    ]),
+    mkDay('Tue','Upper body + puck power','Shot · Pass · Core','strength',[
+      mkSec('Main lifts',[mkEx('Pull-ups','4x8'),mkEx('DB bench press','4x10'),mkEx('Rotational med ball throw','3x8 each','Shot power'),mkEx('Wrist curls','3x15','Puck control'),mkEx('Face pulls','3x20')])
+    ]),
+    mkDay('Wed','Off-ice conditioning','Cardio · Agility','cardio',[
+      mkSec('Session',[mkEx('Lateral shuffle','4x30 sec','Simulate skating mechanics'),mkEx('Bike sprint intervals','8x20 sec','Max effort, 40 sec rest'),mkEx('Jump rope','3x90 sec'),mkEx('Defensive gap drill','5 min')])
+    ]),
+    mkDay('Thu','Core & stability','Balance · Power transfer','strength',[
+      mkSec('Main lifts',[mkEx('Plank hold','3x60 sec'),mkEx('Side plank','3x45 sec each'),mkEx('Dead bug','3x10 each'),mkEx('Cable wood chop','3x12 each','Shot rotation'),mkEx('Single-leg balance hold','3x30 sec each')])
+    ]),
+    mkDay('Fri','Full body strength','Power compound lifts','strength',[
+      mkSec('Main lifts',[mkEx('Trap bar deadlift','4x5'),mkEx('Push press','3x8'),mkEx('Seated row','3x10'),mkEx('Farmer carries','3x20m'),mkEx('Box jumps','3x6')])
+    ]),
+    mkDay('Sat','High-intensity conditioning','Game-fitness','cardio',[
+      mkSec('4 rounds, 2 min rest',[mkEx('Bike sprint 20 sec max','x3'),mkEx('Lateral bound','10 reps'),mkEx('Push-ups','15 reps'),mkEx('Squat jump','8 reps')])
+    ]),
+    mkDay('Sun','Rest & recovery','Off ice · Let legs recover','rest',[
+      mkSec('Recovery',[mkEx('Foam roll legs and hips','15 min'),mkEx('Hip flexor stretch','3x60 sec'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  golf:[
+    mkDay('Mon','Rotational power','Hip turn · Core · Club speed','strength',[
+      mkSec('Main lifts',[mkEx('Cable wood chop (high to low)','4x12 each','Mimics the downswing rotation'),mkEx('Med ball rotational throw','4x8 each','Explosive hip-to-shoulder sequence'),mkEx('Hip 90/90 stretch','3x60 sec each','Hip mobility = more rotation'),mkEx('Pallof press','3x12 each'),mkEx('Glute bridge','3x15')])
+    ]),
+    mkDay('Tue','Lower body mobility','Stability · Balance','strength',[
+      mkSec('Main lifts',[mkEx('Goblet squat 5-sec hold','3x10','Hip and ankle mobility'),mkEx('Single-leg RDL','3x10 each','Balance and hip stability'),mkEx('Lateral band walk','3x20 each'),mkEx('Hip flexor stretch','3x60 sec each'),mkEx('Calf raises','3x20')])
+    ]),
+    mkDay('Wed','Upper body strength','Shoulder health · Grip','strength',[
+      mkSec('Main lifts',[mkEx('DB row','3x10 each'),mkEx('Face pulls','4x20','Shoulder health critical for golfers'),mkEx('External rotation band','3x15 each'),mkEx('Wrist curls + reverse curls','3x15','Club control'),mkEx('Plank hold','3x60 sec')])
+    ]),
+    mkDay('Thu','Power & explosiveness','Distance gains','strength',[
+      mkSec('Main lifts',[mkEx('Trap bar deadlift','4x5','Ground force for swing power'),mkEx('Jump squat','3x8'),mkEx('Push press','3x8'),mkEx('Med ball slam','3x10'),mkEx('Broad jump','3x5')])
+    ]),
+    mkDay('Fri','Flexibility & balance','Range of motion focus','strength',[
+      mkSec('Session',[mkEx('Full body flexibility / yoga','20 min','Thoracic spine, hips, shoulders'),mkEx('Single-leg balance holds','3x30 sec each'),mkEx('Shoulder cross-body stretch','3x60 sec each'),mkEx('Hip 90/90','3x60 sec each')])
+    ]),
+    mkDay('Sat','Conditioning + core','Fitness for the course','cardio',[
+      mkSec('Session',[mkEx('Walk 5-9 holes (no cart)','—','Game-specific endurance'),mkEx('Core circuit','3 rounds','Planks, dead bugs, wood chops')])
+    ]),
+    mkDay('Sun','Rest & recovery','Mobility focus','rest',[
+      mkSec('Recovery',[mkEx('Thoracic spine rotation stretch','3x10 each'),mkEx('Full body foam roll','15 min'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  gymnastics:[
+    mkDay('Mon','Upper body strength','Push · Pull · Hollow body','strength',[
+      mkSec('Main lifts',[mkEx('Ring or regular push-ups','4x12'),mkEx('Pull-ups','5x5','Strict form'),mkEx('Pike push-ups','3x10','Handstand pressing strength'),mkEx('Dead hang','3x30 sec','Grip and shoulder stability'),mkEx('Hollow body hold','3x30 sec','Core of all gymnastics')])
+    ]),
+    mkDay('Tue','Lower body + jumps','Power · Flexibility','strength',[
+      mkSec('Main lifts',[mkEx('Jump squat','4x8'),mkEx('Single-leg squat progression','3x6 each','Ultimate leg control'),mkEx('Box jump','3x6'),mkEx('Hamstring flexibility','15 min','Active and passive stretching'),mkEx('Calf raise','3x20','Point strength for jumps')])
+    ]),
+    mkDay('Wed','Core & body control','Gymnastics foundation','strength',[
+      mkSec('Session',[mkEx('Hollow body hold','5x30 sec','Ribs down, lower back flat'),mkEx('Arch body hold','3x30 sec','Opposite of hollow'),mkEx('L-sit hold','3x20 sec','Hip flexor + core'),mkEx('Planche lean','3x10 sec','Shoulder and wrist conditioning'),mkEx('Skin the cat','3x5','Shoulder flexibility and strength')])
+    ]),
+    mkDay('Thu','Flexibility & mobility','Full range of motion','strength',[
+      mkSec('Session',[mkEx('Active splits front and side','3x60 sec each'),mkEx('Bridge hold','3x30 sec','Shoulder and back flexibility'),mkEx('Shoulder flexibility routine','15 min'),mkEx('Hip flexor + quad stretch','3x60 sec each')])
+    ]),
+    mkDay('Fri','Skill strength','Event-specific conditioning','strength',[
+      mkSec('Apparatus conditioning',[mkEx('Bar muscle-up progressions','3x5'),mkEx('Handstand hold wall supported','4x20 sec','Build to freestanding'),mkEx('Back walkover or bridge kick-over','5 reps'),mkEx('Cartwheel series','5 min')])
+    ]),
+    mkDay('Sat','Full routine practice','Endurance + skill','cardio',[
+      mkSec('Session',[mkEx('Run through full routine','3 times','Simulate competition stamina'),mkEx('Conditioning circuit','3 rounds','Burpees, jump rope, push-ups')])
+    ]),
+    mkDay('Sun','Rest & recovery','Stretch · Sleep · Recover','rest',[
+      mkSec('Recovery',[mkEx('Full body flexibility','20 min'),mkEx('Wrist + elbow care routine','10 min'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  mma:[
+    mkDay('Mon','Strength & power','Explosive compound lifts','strength',[
+      mkSec('Main lifts',[mkEx('Power clean','4x4','Generate force quickly'),mkEx('Deadlift','4x5'),mkEx('Weighted pull-ups','4x6'),mkEx('Push press','3x8','Punching power transfer'),mkEx('Farmer carries','3x20m')])
+    ]),
+    mkDay('Tue','Fight conditioning','Rounds · Cardio · Speed','cardio',[
+      mkSec('Round-based',[mkEx('Heavy bag work','5x3 min rounds','1 min rest between'),mkEx('Shadow boxing','3x3 min','Focus on footwork and combinations'),mkEx('Jump rope','3x3 min')])
+    ]),
+    mkDay('Wed','Grappling strength','Grip · Core · Functional','strength',[
+      mkSec('Main lifts',[mkEx('Rope climb or towel pull-ups','5 reps','Grip-intensive pulling'),mkEx('Hip thrust','4x10','Guard and takedown power'),mkEx('Wrestler bridge','3x60 sec','Neck strength'),mkEx('Turkish get-up','3x5 each','Total body control'),mkEx('Dead bug','3x12 each')])
+    ]),
+    mkDay('Thu','Speed & explosiveness','Reaction · Quickness','cardio',[
+      mkSec('Session',[mkEx('Explosive push-ups','4x8','Fast concentric only'),mkEx('Sprint 40m','6 reps','Fight burst training'),mkEx('Lateral bound','3x8 each'),mkEx('Agility ladder','5 min'),mkEx('Reaction ball catches','5 min')])
+    ]),
+    mkDay('Fri','Upper body strength','Pressing · Pulling','strength',[
+      mkSec('Main lifts',[mkEx('Bench press','4x6'),mkEx('Weighted pull-ups','4x6'),mkEx('Overhead press','3x8'),mkEx('DB row','3x10 each'),mkEx('Neck strengthening','3x15 each direction','Injury prevention')])
+    ]),
+    mkDay('Sat','Full fight simulation','Conditioning circuit','cardio',[
+      mkSec('5 rounds, 1 min rest',[mkEx('Heavy bag combos','2 min'),mkEx('Takedown shots','10 reps'),mkEx('Sprawl drill','5 reps'),mkEx('Push-ups','15 reps')])
+    ]),
+    mkDay('Sun','Rest & recovery','Body repairs today','rest',[
+      mkSec('Recovery',[mkEx('Ice any sore joints','15 min'),mkEx('Full body stretch','20 min'),mkEx('Contrast shower','—','Alternating hot and cold'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ],
+  crossfit:[
+    mkDay('Mon','Strength — lower','Olympic lifts · Squat','strength',[
+      mkSec('Main lifts',[mkEx('Back squat','5x5','Add weight each week'),mkEx('Front squat','3x5','Core and thoracic demand'),mkEx('Box jump','3x5'),mkEx('GHD sit-up (if avail)','3x15')])
+    ]),
+    mkDay('Tue','WOD — Metcon','Metabolic conditioning','cardio',[
+      mkSec('Workout of the day',[mkEx('AMRAP 20 min: 5 pull-ups, 10 push-ups, 15 squats','Max rounds','Classic Cindy'),mkEx('Or: 21-15-9 thrusters + pull-ups','For time','Classic Fran')])
+    ]),
+    mkDay('Wed','Strength — upper','Press · Pull · Olympic','strength',[
+      mkSec('Main lifts',[mkEx('Strict press','5x5'),mkEx('Push jerk','4x4','Triple extension + catch'),mkEx('Weighted pull-ups','4x5'),mkEx('Ring row','3x12')])
+    ]),
+    mkDay('Thu','Gymnastics + skill','Bodyweight mastery','strength',[
+      mkSec('Skills',[mkEx('Kipping pull-up practice','3x10'),mkEx('Handstand walk practice','5 min'),mkEx('Toes-to-bar','3x10'),mkEx('Double-under jump rope','3x50')])
+    ]),
+    mkDay('Fri','Power + conditioning','Heavy + fast','strength',[
+      mkSec('Main lifts',[mkEx('Power clean','4x4'),mkEx('Deadlift','4x5'),mkEx('EMOM 10 min: 3 hang power snatches','Every min on min')])
+    ]),
+    mkDay('Sat','Long WOD','Endurance metcon','cardio',[
+      mkSec('Team or solo',[mkEx('30 min AMRAP: 400m run, 20 KB swings, 10 box jumps','Max rounds'),mkEx('Or: Row 5000m for time','—')])
+    ]),
+    mkDay('Sun','Rest & recovery','Mobility work','rest',[
+      mkSec('Recovery',[mkEx('Full body foam roll','15 min'),mkEx('Hip and shoulder mobility','15 min'),mkEx('8-9 hrs sleep','—')])
+    ])
+  ]
+};
+
+// ── SKILLS DATA ───────────────────────────────────────────────────────
+var SKILLS={
+  basketball:{tabs:['Ball handling','Shooting','Defense','Athleticism'],data:[
+    {title:'Ball handling',sub:'4-5 days/week - 15-20 min',groups:[
+      {name:'Stationary',items:[{n:'Two-ball dribble',s:'60 sec',t:'Eyes up, stay low'},{n:'Crossover low',s:'45 sec each hand',t:'Below the knee, explosive'},{n:'Between the legs',s:'45 sec',t:'Push through fast'},{n:'Behind the back',s:'45 sec',t:'Hips low, wrap fast'},{n:'Figure 8',s:'60 sec',t:'Trust your hands, eyes up'}]},
+      {name:'Moving',items:[{n:'Full court pound dribble - strong hand',s:'2x court',t:''},{n:'Full court pound dribble - weak hand',s:'2x court',t:'This hand catches up with reps'},{n:'Speed dribble + crossover at half',s:'3x court',t:'Explode out of the crossover'},{n:'Spider dribble',s:'60 sec',t:'Four taps front and back, fast'}]},
+      {name:'Combos',items:[{n:'Crossover + between legs + behind back',s:'5 reps each way',t:'Chain smoothly'},{n:'In-and-out dribble',s:'45 sec each hand',t:'Sell the fake with shoulder'},{n:'Hesitation dribble',s:'5 reps each hand',t:'Slow, sell stop, burst forward'},{n:'Step-back combo',s:'5 reps each hand',t:''}]}
+    ]},
+    {title:'Shooting',sub:'3-4 days/week - 20-30 min',groups:[
+      {name:'Form & mechanics',items:[{n:'Mikan drill - layups both hands',s:'2 min',t:'Right side right hand, left side left'},{n:'One-hand form shooting',s:'20 makes',t:'Check wrist follow-through'},{n:'Catch and shoot at elbow',s:'10 makes each',t:'Feet set before ball arrives'}]},
+      {name:'Spot shooting',items:[{n:'5-spot shooting',s:'3 makes per spot',t:'Move only after hitting 3'},{n:'Mid-range pull-up',s:'10 makes each side',t:'Two dribbles, pull up on rhythm'},{n:'Corner 3s',s:'15 makes each corner',t:'Shortest 3 on the floor'}]},
+      {name:'Game speed',items:[{n:'Catch and shoot off wall',s:'20 makes',t:''},{n:'Off the dribble pull-up',s:'15 makes',t:''},{n:'1-minute shooting drill',s:'3 rounds',t:'Track and beat your record'},{n:'Free throws',s:'20 makes',t:'Same routine every time'}]}
+    ]},
+    {title:'Defense',sub:'3 days/week - 10-15 min',groups:[
+      {name:'Stance & slides',items:[{n:'Defensive stance hold',s:'3x30 sec',t:'Feet wide, hips low, balls of feet'},{n:'Defensive slides',s:'4x30 sec',t:'Never cross feet, stay low'},{n:'Closeout drill',s:'10 reps each',t:'Sprint, chop steps, hand up'},{n:'Zig-zag slides',s:'3x court',t:'Stay in stance the whole time'}]},
+      {name:'Concepts',items:[{n:'Deny position drill',s:'5 reps each',t:'One hand in passing lane'},{n:'Help defense position hold',s:'5 reps',t:'See ball and man both'},{n:'Mirror drill',s:'4x20 sec',t:'Stay in front, react to movement'}]}
+    ]},
+    {title:'Athleticism',sub:'3 days/week - 15 min',groups:[
+      {name:'Vertical & speed',items:[{n:'Box jumps',s:'4x5',t:'Full reset, land soft'},{n:'Broad jumps',s:'3x5',t:'Max distance, land balanced'},{n:'Lane agility drill',s:'5 reps',t:'Time yourself, beat your record'},{n:'Suicide sprints',s:'3 sets',t:'90 sec rest, full effort'}]},
+      {name:'Core',items:[{n:'Plank hold',s:'3x45 sec',t:''},{n:'Dead bug',s:'3x10 each',t:'Lower back flat always'},{n:'Single-leg RDL',s:'3x8 each',t:'Landing stability'}]}
+    ]}
+  ]},
+  football:{tabs:['Position drills','Combine prep','Film tips'],data:[
+    {title:'Position drills',sub:'3-4 days/week',groups:[
+      {name:'Universal - all positions',items:[{n:'40-yard dash starts',s:'6 reps',t:'Drive phase first 10 yards'},{n:'5-10-5 shuttle',s:'5 reps',t:'Touch each line, low start'},{n:'L-drill (3-cone)',s:'5 reps',t:''},{n:'Broad jump',s:'3x5',t:'Explosion test'}]},
+      {name:'Skill positions WR/RB/DB',items:[{n:'Route running - 5 routes',s:'3x each',t:'Break clean, sharp cuts'},{n:'Open field catching',s:'20 catches',t:'Eyes on ball all the way in'},{n:'Hip flip drill DB',s:'5 reps each side',t:'Man coverage turn technique'},{n:'Press release drill WR',s:'5 reps each side',t:''}]},
+      {name:'Big skill OL/DL/LB',items:[{n:'Kick slide OL',s:'10 reps each side',t:'Pass set technique'},{n:'First step explosion drill',s:'5 reps',t:'React to snap count'},{n:'Hand placement punch drill',s:'3x10',t:'Strike in the frame'},{n:'Bull rush drill',s:'5 reps',t:'Drive through'}]}
+    ]},
+    {title:'Combine prep',sub:'Measurable athletic tests',groups:[
+      {name:'Combine events',items:[{n:'40-yard dash',s:'Timed x6',t:'Drive phase, no peeking'},{n:'Vertical jump',s:'5 attempts',t:'Max countermovement'},{n:'Broad jump',s:'5 attempts',t:''},{n:'3-cone L-drill',s:'Timed x5',t:''},{n:'20-yard shuttle',s:'Timed x5',t:'Touch each line'},{n:'Bench press 225 lbs',s:'Max reps',t:'Build to competition weight'}]}
+    ]},
+    {title:'Film tips',sub:'Mental reps matter as much as physical',groups:[
+      {name:'How to study film',items:[{n:'Watch opponent film 3x per week',s:'20 min each',t:'Identify tendencies and formations'},{n:'Study your own film',s:'Once per week',t:'Spot technique errors'},{n:'Know the defensive front',s:'Before every game',t:'ID stunts and blitz packages'},{n:'Reaction to snap count',s:'Daily',t:'Beat the man across from you mentally'}]}
+    ]}
+  ]},
+  soccer:{tabs:['Technical','Passing/Shooting','Fitness','Goalkeeping'],data:[
+    {title:'Technical skills',sub:'4-5 days/week - 20 min',groups:[
+      {name:'First touch',items:[{n:'Wall passes right foot',s:'50 touches',t:'Soft touch, receive and play quickly'},{n:'Wall passes left foot',s:'50 touches',t:'Weak foot matters in games'},{n:'Inside/outside control',s:'3x10 each',t:'Open body on receipt'},{n:'Receiving and turning',s:'5 min',t:'First touch into space'}]},
+      {name:'Dribbling',items:[{n:'Maradona turn',s:'5 reps each',t:'Roll-step-accelerate'},{n:'Cruyff turn',s:'5 reps each',t:'Sell the pass, drag back behind standing leg'},{n:'Step-over + burst',s:'5 reps each',t:'Sell it with the shoulder'},{n:'Cone dribble course',s:'5 reps',t:'Close control, both feet'}]}
+    ]},
+    {title:'Passing & shooting',sub:'3-4 days/week',groups:[
+      {name:'Passing',items:[{n:'Short passing 10m accuracy',s:'20 passes each foot',t:'Inside of foot, follow through'},{n:'Long ball 40m technique',s:'10 each foot',t:'Lock ankle, strike through ball'},{n:'One-touch combination',s:'3x10',t:'Quick release, no extra touches'}]},
+      {name:'Shooting',items:[{n:'Shooting on goal stationary',s:'10 each foot',t:'Pick a corner, commit'},{n:'Shooting after dribble',s:'10 reps',t:'Set up the shot with last touch'},{n:'Volleys',s:'10 reps',t:'Watch ball all the way to foot'},{n:'Penalty kicks routine',s:'10 reps',t:'Same routine every time'}]}
+    ]},
+    {title:'Fitness drills',sub:'3 days/week',groups:[
+      {name:'Soccer-specific conditioning',items:[{n:'Yo-Yo test runs 30m',s:'10x30m',t:'60 sec rest, match fitness builder'},{n:'High-intensity interval',s:'6x30 sec sprint / 30 sec walk',t:''},{n:'Small-sided game simulation',s:'4x4 min',t:'90 sec rest, replicate match intensity'},{n:'Box-to-box run',s:'8 reps',t:''}]}
+    ]},
+    {title:'Goalkeeping',sub:'GKs only - 20 min',groups:[
+      {name:'GK-specific',items:[{n:'Footwork ladder',s:'5 min',t:'Set position footwork'},{n:'Diving saves both sides',s:'10 each',t:'Lead foot, extend fully, two hands'},{n:'Distribution - goal kicks',s:'10 reps',t:'Accuracy over power'},{n:'Cross claiming',s:'10 reps',t:'Call Keeper, two hands'},{n:'1v1 angles',s:'5 reps each',t:'Cut down the angle early'}]}
+    ]}
+  ]},
+  swimming:{tabs:['Freestyle','Backstroke','Breaststroke','Butterfly','Starts & Turns'],data:[
+    {title:'Freestyle',sub:'2-3 sessions/week',groups:[
+      {name:'Drills',items:[{n:'Catch-up drill',s:'4x50m',t:'Timing and lead hand extension'},{n:'Fingertip drag',s:'4x50m',t:'High elbow recovery'},{n:'Fist drill',s:'4x50m',t:'Forces forearm feel'},{n:'Side kick drill',s:'4x25m each side',t:'Hip drive and body rotation'}]},
+      {name:'Sets',items:[{n:'10x100m at threshold pace',s:'15 sec rest',t:'Consistent splits'},{n:'6x50m sprint',s:'45 sec rest',t:'Maximum effort each rep'},{n:'Stroke count per length',s:'Track each 25m',t:'Lower count means more efficient'}]}
+    ]},
+    {title:'Backstroke',sub:'2 sessions/week',groups:[
+      {name:'Drills',items:[{n:'Double arm backstroke',s:'4x25m',t:'Feel shoulder rotation'},{n:'Single arm backstroke',s:'4x25m each',t:'High elbow exit from water'},{n:'Backstroke kick with board',s:'4x50m',t:'Toes barely breaking surface'}]},
+      {name:'Sets',items:[{n:'6x100m backstroke at 85%',s:'20 sec rest',t:''},{n:'Flags awareness drill',s:'5 min',t:'Count strokes from flags to wall every set'}]}
+    ]},
+    {title:'Breaststroke',sub:'2 sessions/week',groups:[
+      {name:'Drills',items:[{n:'2-kick 1-pull drill',s:'4x25m',t:'Exaggerate the glide'},{n:'Underwater breaststroke pull',s:'4x25m',t:'Full pull-out mechanics'},{n:'Breaststroke kick with board',s:'4x50m',t:'Wide V kick, snap feet together'}]},
+      {name:'Sets',items:[{n:'8x50m breaststroke at race pace',s:'30 sec rest',t:'Focus on pullout off every wall'},{n:'1x200m breaststroke negative split',s:'—',t:'Second 100 faster than first'}]}
+    ]},
+    {title:'Butterfly',sub:'2 sessions/week',groups:[
+      {name:'Drills',items:[{n:'One-arm butterfly',s:'4x25m each',t:'Full hip drive on every stroke'},{n:'Butterfly kick on back',s:'4x25m',t:'Feel the core engagement'},{n:'3-3-3 drill',s:'4x25m',t:'Rhythm and timing'}]},
+      {name:'Sets',items:[{n:'6x50m butterfly at 85-90%',s:'45 sec rest',t:'Never sacrifice technique for speed'},{n:'100m butterfly for time',s:'2 reps',t:'Race simulation'}]}
+    ]},
+    {title:'Starts & Turns',sub:'Every session - 10 min',groups:[
+      {name:'Starts & turns',items:[{n:'Dive entry practice',s:'10 reps',t:'Tight streamline, no splash'},{n:'Reaction start drill',s:'5 reps',t:'Explode at the beep'},{n:'Underwater dolphin kicks off start',s:'5 reps',t:'15m underwater, legal limit'},{n:'Freestyle flip turn',s:'10 reps',t:'Touch wall with feet, tight tuck'},{n:'Backstroke turn',s:'10 reps',t:'Count strokes from flags every time'}]}
+    ]}
+  ]},
+  tennis:{tabs:['Groundstrokes','Serve & volley','Footwork','Mental game'],data:[
+    {title:'Groundstrokes',sub:'4 days/week - 20-30 min',groups:[
+      {name:'Forehand',items:[{n:'Forehand cross-court rally',s:'20 min',t:'Load on backswing, full follow-through to opposite shoulder'},{n:'Forehand down the line',s:'10 min',t:'Open stance, inside-out'},{n:'Forehand topspin angles',s:'5 min',t:'Brush up through the ball'}]},
+      {name:'Backhand',items:[{n:'Two-hand backhand rally',s:'20 min',t:'Rotate shoulders fully'},{n:'One-hand backhand slice',s:'10 min',t:'Slice approach for net attacks'},{n:'Backhand down the line',s:'5 min',t:'Step in and drive'}]}
+    ]},
+    {title:'Serve & volley',sub:'3 days/week',groups:[
+      {name:'Serve',items:[{n:'Flat serve deuce side',s:'20 reps',t:'Toss at 1 oclock, pronate wrist'},{n:'Slice serve ad side',s:'20 reps',t:'Pull across the ball'},{n:'Kick serve',s:'15 reps',t:'Toss behind head, brush up and out'},{n:'Second serve consistency',s:'20 reps',t:'Never miss twice in a row'}]},
+      {name:'Volley',items:[{n:'Punch volley forehand',s:'15 reps',t:'No backswing, punch through'},{n:'Punch volley backhand',s:'15 reps',t:''},{n:'Drop volley',s:'10 reps',t:'Soft hands, absorb the ball'},{n:'Overhead smash',s:'10 reps',t:'Step back early, trophy position'}]}
+    ]},
+    {title:'Footwork drills',sub:'3 days/week - 15 min',groups:[
+      {name:'Movement patterns',items:[{n:'Split step timing drill',s:'4x10 reps',t:'Split as opponent contacts ball'},{n:'Crossover step drill',s:'4x20m',t:'Efficient court coverage'},{n:'Baseline to net sprint',s:'6 reps',t:'Approach shot footwork'},{n:'Cone figure-8 agility',s:'5 reps',t:'Change of direction speed'}]}
+    ]},
+    {title:'Mental game',sub:'Build the mental edge',groups:[
+      {name:'Mental skills',items:[{n:'Pre-point routine practice',s:'Every point in practice',t:'Same bounce count and breath every time'},{n:'Winning ugly drills',s:'5 min',t:'Hit 10 balls into court, not winners, just in'},{n:'Pressure serve practice',s:'10 serves',t:'Imagine match point, routine matters most here'},{n:'Journal your practice',s:'5 min after',t:'What worked, what to fix tomorrow'}]}
+    ]}
+  ]},
+  track:{tabs:['Sprint drills','Distance','Jumps & throws','Race strategy'],data:[
+    {title:'Sprint drills',sub:'4-5 days/week',groups:[
+      {name:'Mechanics',items:[{n:'A-skips',s:'3x20m',t:'Drive knee up, push ground away with foot'},{n:'B-skips',s:'3x20m',t:'Add the claw-back at extension'},{n:'High knees',s:'3x20m',t:'Quick turnover, arms at 90 degrees'},{n:'Butt kicks',s:'3x20m',t:'Keep hips under you, fast heel recovery'},{n:'Carioca',s:'3x20m each way',t:'Hip rotation and lateral coordination'}]},
+      {name:'Speed development',items:[{n:'Flying 30s - 20m build + 30m fly',s:'5 reps',t:'Hit max velocity in the fly zone'},{n:'Standing starts 30m',s:'6 reps',t:'Three-point or falling start'},{n:'Block starts if available',s:'8 reps',t:'First 3 steps are everything'},{n:'Wicket runs stride length',s:'3 reps',t:'Match stride to wicket spacing'}]}
+    ]},
+    {title:'Distance training',sub:'3 days/week',groups:[
+      {name:'Session types',items:[{n:'Easy base run Zone 2',s:'30-40 min',t:'Conversational pace, building aerobic engine'},{n:'Tempo run threshold',s:'20 min at 85%',t:'Comfortably hard, cannot speak full sentences'},{n:'VO2 max intervals 800m',s:'4x800m',t:'90-sec rest, this is where fitness gains live'},{n:'Long run',s:'45-60 min easy',t:'Once per week, aerobic base'}]}
+    ]},
+    {title:'Jumps & throws',sub:'2-3 days/week',groups:[
+      {name:'Long jump',items:[{n:'Approach run rehearsal',s:'6 reps',t:'Consistency in step count to board'},{n:'Penultimate step drill',s:'5 reps',t:'Long-short last two steps to plant'},{n:'Hang or hitch-kick',s:'5 reps',t:'Stay in air as long as possible'}]},
+      {name:'Throws',items:[{n:'Glide or spin technique walk-through',s:'10 reps',t:'Slow down to feel each position'},{n:'Release angle drills',s:'10 reps',t:'42-44 degrees optimal for shot put'},{n:'Full throws for distance',s:'5 reps',t:''}]}
+    ]},
+    {title:'Race strategy',sub:'Mental and tactical edge',groups:[
+      {name:'Racing tactics',items:[{n:'Split time awareness training',s:'Every workout',t:'Know your 100m and 200m splits'},{n:'Practice negative splits',s:'3 reps',t:'Second half faster than first'},{n:'Visualization',s:'5 min before sessions',t:'Race your own race, ignore outside lane'},{n:'Relay exchange practice',s:'10 reps each',t:'Incoming goes full speed, receiver reads cue'}]}
+    ]}
+  ]},
+  volleyball:{tabs:['Serving','Passing','Setting','Hitting','Defense'],data:[
+    {title:'Serving',sub:'3-4 days/week - 15 min',groups:[
+      {name:'Float serve',items:[{n:'Float serve no spin',s:'20 serves',t:'Firm contact, stop hand, no follow-through'},{n:'Zone serving target zones',s:'20 serves',t:'Aim deep corners consistently'},{n:'Float jump serve',s:'10 serves',t:'Approach + contact at peak height'}]},
+      {name:'Jump serve',items:[{n:'Topspin jump serve',s:'15 serves',t:'Full approach, snap wrist over'},{n:'Ace hunting',s:'10 serves',t:'Aim at seams and deep corners'}]}
+    ]},
+    {title:'Passing',sub:'3-4 days/week',groups:[
+      {name:'Platform passing',items:[{n:'Stationary passing wall',s:'50 reps',t:'Flat platform, move feet to ball'},{n:'Passing with partner',s:'20 min',t:'Call the ball early, communicate'},{n:'Seam passing',s:'5 min',t:'Call in or out, be decisive'},{n:'Emergency dive passing',s:'10 reps each side',t:'Get under it, extension dive'}]}
+    ]},
+    {title:'Setting',sub:'Setters - 3 days/week',groups:[
+      {name:'Setting drills',items:[{n:'Wall setting',s:'10 min continuous',t:'Consistent hand position every time'},{n:'Back set',s:'20 reps',t:'Push hips through, hands go back simultaneously'},{n:'Jump set',s:'15 reps',t:'Contact at peak height'},{n:'Quick set 1-ball',s:'10 reps',t:'Low fast set to pin hitter'}]}
+    ]},
+    {title:'Hitting',sub:'3-4 days/week',groups:[
+      {name:'Approach mechanics',items:[{n:'3-step approach practice',s:'10 reps',t:'Left-right-left for right-handers, explosive last step'},{n:'4-step approach',s:'10 reps',t:'More timing, more power'},{n:'Arm swing drill no ball',s:'15 reps',t:'High elbow, fast wrist snap'}]},
+      {name:'Attacking',items:[{n:'Line shot',s:'10 kills',t:'Aim 1 foot inside the line'},{n:'Cross-court cut shot',s:'10 reps',t:'Wrist rolls ball cross'},{n:'Tip to deep corners',s:'10 reps',t:'Read the block first'},{n:'Roll shot over block',s:'10 reps',t:'Lift and topspin over the hands'}]}
+    ]},
+    {title:'Defense',sub:'3 days/week',groups:[
+      {name:'Defensive fundamentals',items:[{n:'Platform dig drill',s:'20 reps each side',t:'Read attack, low and wide base'},{n:'Sprawl dig',s:'10 reps each side',t:'Dive forward on hard-driven balls'},{n:'Block footwork 3-step',s:'10 reps each way',t:'Quick lateral steps, hands above net on jump'},{n:'Read the hitter drill',s:'10 min',t:'Watch the shoulder, it tells you direction'}]}
+    ]}
+  ]},
+  wrestling:{tabs:['Takedowns','Escapes','Pinning','Conditioning'],data:[
+    {title:'Takedowns',sub:'Every practice - 20 min',groups:[
+      {name:'Leg attacks',items:[{n:'Penetration shot drill',s:'3x10 each leg',t:'Drop fast, level change then drive'},{n:'Double leg finish',s:'5 reps',t:'Head outside, drive through'},{n:'Single leg finish',s:'5 reps each',t:'Keep head inside, elevate the leg'},{n:'High crotch to double',s:'5 reps',t:'High entry, scoop and finish'}]},
+      {name:'Upper body',items:[{n:'Snap down + go behind',s:'5 reps',t:'Snap the head, circle fast'},{n:'Arm drag to back',s:'5 reps',t:'Pull arm across, step behind'},{n:'Duck under',s:'5 reps each',t:'Level change, pull arm over head'}]}
+    ]},
+    {title:'Escapes',sub:'Bottom position mastery',groups:[
+      {name:'Escapes from bottom',items:[{n:'Stand up base escape',s:'10 reps',t:'Base up, post the foot, drive into space'},{n:'Switch',s:'10 reps each side',t:'Clear the hip, turn into opponent'},{n:'Roll through',s:'5 reps',t:'Control the arm, roll under'},{n:'Granby roll',s:'5 reps each side',t:'Shoulder roll to create space'}]}
+    ]},
+    {title:'Pinning',sub:'Top position offense',groups:[
+      {name:'Tilts and turns',items:[{n:'Half nelson',s:'5 reps',t:'Arm under, drive head to mat'},{n:'Bar arm + half',s:'5 reps',t:'Control elbow and head simultaneously'},{n:'Crossface cradle',s:'5 reps',t:'Crossface + lock the knee'},{n:'Arm bar tilt',s:'5 reps',t:'Control wrist + elbow, tilt to back'}]}
+    ]},
+    {title:'Conditioning drills',sub:'Grappling fitness',groups:[
+      {name:'Drill circuits',items:[{n:'Sprawl burpee',s:'3x10',t:'Hit a sprawl at the bottom of every burpee'},{n:'Shot to sprawl combo',s:'3x8 reps',t:'Shoot then immediately defend a shot back'},{n:'Live wrestling 2 min rounds',s:'4 rounds',t:'90 sec rest'},{n:'Hip escape ladder',s:'3x20m',t:'Shrimp non-stop'},{n:'Jump rope',s:'3x3 min',t:'1 min rest, fight conditioning'}]}
+    ]}
+  ]},
+  lacrosse:{tabs:['Stick skills','Shooting','Defense','Fitness'],data:[
+    {title:'Stick skills',sub:'4-5 days/week - 20 min',groups:[
+      {name:'Catching & throwing',items:[{n:'Wall ball right hand',s:'100 reps',t:'Throw and catch on same spot every time'},{n:'Wall ball left hand',s:'100 reps',t:'Off-hand makes you unguardable'},{n:'On-the-run catches',s:'20 reps each hand',t:'Soft hands, give with the ball'},{n:'Behind-the-back pass',s:'10 reps each',t:'Game-useful advanced move'}]},
+      {name:'Cradling',items:[{n:'Box cradling inside box',s:'2 min',t:'Protect stick in traffic'},{n:'Running cradle full speed',s:'4x full field',t:'Eyes up, scan the field'},{n:'Cradle through cones',s:'5 reps',t:'Tight turns, protect the stick'}]}
+    ]},
+    {title:'Shooting',sub:'3 days/week',groups:[
+      {name:'Shooting drills',items:[{n:'Overhand shot stationary',s:'15 reps each side',t:'Hips rotate before shoulders, like throwing baseball'},{n:'Sidearm shot',s:'10 reps each side',t:'Low angle shot on the run'},{n:'Around-the-back shot',s:'5 reps each',t:'Sell the fake first'},{n:'Quick stick finish',s:'10 reps',t:'One touch from a feed, catch and shoot'}]}
+    ]},
+    {title:'Defense',sub:'3 days/week',groups:[
+      {name:'Defensive techniques',items:[{n:'Poke check',s:'10 reps',t:'Quick jab, immediately recover'},{n:'Slap check',s:'10 reps',t:'Down on the hands, controlled'},{n:'Lift check',s:'10 reps',t:'Under and up on the bottom hand'},{n:'Slide footwork drill',s:'4x30 sec',t:'Stay between man and goal, no crossing feet'}]}
+    ]},
+    {title:'Lacrosse fitness',sub:'Game-specific conditioning',groups:[
+      {name:'Game fitness',items:[{n:'200m intervals',s:'8 reps at 85%',t:'90 sec rest, replicates shift bursts'},{n:'Transition sprints field length',s:'6 reps',t:'Attack to defense pace'},{n:'Dodge course with ball',s:'5 reps',t:'Full speed, both hands'}]}
+    ]}
+  ]},
+  hockey:{tabs:['Stickhandling','Shooting','Skating drills','Off-ice skills'],data:[
+    {title:'Stickhandling',sub:'Daily - 10-15 min',groups:[
+      {name:'Puck control',items:[{n:'Side-to-side stickhandling',s:'2 min',t:'Quick hands, eyes up'},{n:'Toe drag',s:'10 reps each direction',t:'Bring puck to forehand around stick'},{n:'Through the legs',s:'10 reps',t:'Quick hands, advanced move'},{n:'Figure 8 around cones',s:'5 reps',t:''},{n:'One-hand stickhandling',s:'60 sec each hand',t:'Top-hand strength and control'}]}
+    ]},
+    {title:'Shooting',sub:'3-4 days/week',groups:[
+      {name:'Shot types',items:[{n:'Wrist shot low blocker side',s:'15 reps',t:'Quick release, snap the wrists'},{n:'Snap shot',s:'15 reps',t:'No full backswing, faster than slap'},{n:'Slap shot',s:'10 reps',t:'Weight transfer, hit ice then puck'},{n:'Backhand shot',s:'10 reps',t:'Roll the wrists up through contact'},{n:'One-timer practice',s:'10 reps',t:'Transfer your weight into the shot'}]}
+    ]},
+    {title:'Skating drills',sub:'On ice or off-ice simulation',groups:[
+      {name:'Off-ice skating sim',items:[{n:'Lateral bound simulate push-off',s:'3x20m',t:'Same mechanics as skating stride'},{n:'Edge work on slide board',s:'3x2 min',t:''},{n:'Hip flexor drive drill',s:'3x10 each',t:'Skating hip drive on land'},{n:'Jump rope quick feet',s:'3x90 sec',t:''}]}
+    ]},
+    {title:'Off-ice skills',sub:'Dryland training',groups:[
+      {name:'Edge and hands',items:[{n:'Golf ball stickhandling on carpet',s:'5 min',t:'Smaller object means better puck touch'},{n:'Reaction ball drops',s:'5 min',t:'Improve hand-eye coordination'},{n:'Lateral hurdle hops',s:'3x10 each',t:'Edge work power'},{n:'Balance board stickhandling',s:'5 min',t:'Simulate ice balance demands'}]}
+    ]}
+  ]},
+  golf:{tabs:['Full swing','Short game','Putting','Course management'],data:[
+    {title:'Full swing',sub:'3-4 days/week range session',groups:[
+      {name:'Mechanics drills',items:[{n:'Alignment stick drill',s:'20 swings',t:'Stick on ground parallel to target, no guessing alignment'},{n:'Pause at the top',s:'15 swings',t:'Pause 1 second at top, build consistency'},{n:'Slow-motion swing 50% speed',s:'20 swings',t:'Feel each position without shortcuts'},{n:'Impact position hold',s:'10 reps',t:'Hold impact, weight forward, shaft leaning forward'}]},
+      {name:'Shot shaping',items:[{n:'Draw - close stance in-to-out swing',s:'10 reps',t:''},{n:'Fade - open stance out-to-in swing',s:'10 reps',t:''},{n:'Low punch shot',s:'10 reps',t:'Ball back, hands forward, short follow-through'}]}
+    ]},
+    {title:'Short game',sub:'3-4 days/week - 20-30 min',groups:[
+      {name:'Chipping',items:[{n:'Bump and run 7-iron from fringe',s:'15 reps',t:'Land on fringe, let it roll'},{n:'Lob shot 60 degree',s:'10 reps',t:'Full swing, open face, soft landing'},{n:'Greenside bunker shot',s:'15 reps',t:'Hit 2 inches behind ball, never directly'}]},
+      {name:'Pitching',items:[{n:'50-yard pitch gap wedge',s:'10 reps',t:'Half swing, accelerate through'},{n:'75-yard pitch',s:'10 reps',t:'Distance control, not power'},{n:'Flop shot',s:'5 reps',t:'Max open face, only when needed'}]}
+    ]},
+    {title:'Putting',sub:'Every session - 15 min',groups:[
+      {name:'Putting drills',items:[{n:'Gate drill two tees as gate',s:'20 putts',t:'Ball must pass through gate, face control'},{n:'3-foot circle drill',s:'Make 20 in a row',t:'Confidence builder, never miss 3-footers'},{n:'Lag putting 30 plus feet',s:'10 reps',t:'Get within 2 feet, 2-putt is the goal'},{n:'Pace control on slopes',s:'10 reps',t:'Read break, commit, do not steer'}]}
+    ]},
+    {title:'Course management',sub:'Play smarter not harder',groups:[
+      {name:'Strategy',items:[{n:'Tee box strategy',s:'Every round',t:'Tee up on same side as trouble'},{n:'Club selection by miss',s:'Every approach',t:'What miss costs fewest strokes'},{n:'Layup decision criteria',s:'Practice round',t:'Lay up when carry is more than 85% of your best shot'},{n:'Pre-shot routine',s:'Every shot in practice',t:'Same routine every time, decision visualize execute'}]}
+    ]}
+  ]},
+  gymnastics:{tabs:['Strength skills','Flexibility','Apparatus','Routine tips'],data:[
+    {title:'Strength skills',sub:'4 days/week',groups:[
+      {name:'Core foundations',items:[{n:'Hollow body hold',s:'5x30 sec',t:'Ribs down, lower back pressed flat, arms overhead'},{n:'Arch body hold',s:'3x30 sec',t:'Opposite of hollow, both are needed'},{n:'L-sit hold',s:'3x20 sec',t:'Straight legs, hips through, lift'},{n:'V-up',s:'3x15',t:'Compress hip flexors and core simultaneously'}]},
+      {name:'Upper body',items:[{n:'Push-up to support position',s:'3x10',t:'Protract shoulder blades at top'},{n:'Pull-up controlled',s:'4x6',t:'Slow descent, every inch matters'},{n:'Planche lean on floor',s:'3x10 sec',t:'Lean forward, shoulders over hands'},{n:'Skin the cat',s:'3x5',t:'Slow and controlled, build shoulder flexibility'}]}
+    ]},
+    {title:'Flexibility',sub:'Daily - 20-30 min',groups:[
+      {name:'Splits & hips',items:[{n:'Front split active',s:'3x60 sec each',t:'Push down through hips, do not sit into it'},{n:'Straddle split',s:'3x60 sec',t:'Walk hands forward slowly'},{n:'Bridge hold',s:'3x30 sec',t:'Push hips high, extend arms fully'}]},
+      {name:'Shoulders & back',items:[{n:'Shoulder bridge',s:'3x30 sec',t:''},{n:'Candlestick to hollow roll',s:'5 reps',t:'Flow between positions'},{n:'Back walkover supported',s:'5 reps',t:'Spot yourself on a barrel or mat'},{n:'Chest stretch against wall',s:'3x60 sec',t:'Shoulder and pec opening'}]}
+    ]},
+    {title:'Apparatus',sub:'Event-specific conditioning',groups:[
+      {name:'Floor',items:[{n:'Round-off practice',s:'5 reps',t:'Snap feet together at top'},{n:'Back handspring spotted',s:'5 reps',t:'Set fast, aggressive block'},{n:'Tumbling sequence',s:'3 full runs',t:'Stamina for routine length'}]},
+      {name:'Bar and Beam',items:[{n:'Kip practice low bar',s:'5 reps',t:'Glide, pike, pull hips to bar'},{n:'Cast to handstand',s:'5 reps',t:'Push floor away, hollow in handstand'},{n:'Beam walks forward and backward',s:'3x length',t:'Eyes focused, arms out for balance'}]}
+    ]},
+    {title:'Routine tips',sub:'Compete your best',groups:[
+      {name:'Performance',items:[{n:'Run full routine daily last week before meet',s:'3 reps',t:'Muscle memory beats nerves'},{n:'Salute practice',s:'Every run-through',t:'Confidence and presentation, judges notice'},{n:'Breathe before each element',s:'Always',t:'Controlled breath equals controlled body'},{n:'Stick landings practice',s:'10 reps',t:'Absorb with knees, arms up, hold 2 sec'}]}
+    ]}
+  ]},
+  mma:{tabs:['Striking','Grappling','Defense','Conditioning'],data:[
+    {title:'Striking',sub:'3-4 days/week - 30 min',groups:[
+      {name:'Boxing combinations',items:[{n:'Jab-cross 1-2',s:'4x2 min rounds',t:'Jab sets up everything, use it constantly'},{n:'1-2-hook combo',s:'3x2 min',t:'Turn the hip on the hook'},{n:'1-2-low kick',s:'3x2 min',t:'Kick with the shin not the foot'},{n:'Jab to body + head combo',s:'3x2 min',t:'Force them to split their guard'}]},
+      {name:'Kicks & knees',items:[{n:'Teep front kick',s:'20 reps each leg',t:'Push not snap, range management tool'},{n:'Roundhouse kick',s:'20 reps each leg',t:'Pivot the plant foot fully'},{n:'Clinch knees',s:'3x1 min',t:'Pull head down, alternate knees fast'}]}
+    ]},
+    {title:'Grappling',sub:'3 days/week',groups:[
+      {name:'Takedowns',items:[{n:'Double leg shot + finish',s:'5 reps',t:'Level change, drive shoulder to hip, run the legs through'},{n:'Single leg + trip',s:'5 reps each',t:'Outside trip when they post'},{n:'Judo hip throw',s:'5 reps each',t:'Pull into your hip, use their momentum'}]},
+      {name:'Ground',items:[{n:'Guard passing knee slice',s:'5 reps',t:'Frame control, slice knee through'},{n:'Triangle choke setup',s:'5 reps',t:'Angle off, pull head down, lock triangle'},{n:'Rear naked choke finish',s:'5 reps',t:'Seatbelt grip, flatten them, finish slowly'}]}
+    ]},
+    {title:'Defense',sub:'3 days/week',groups:[
+      {name:'Defensive techniques',items:[{n:'Parry + counter drill',s:'3x2 min',t:'Redirect, do not catch'},{n:'Slip outside the jab',s:'3x10 reps each side',t:'Move head offline then counter'},{n:'Sprawl + return to feet',s:'10 reps',t:'Hips back, chest down, circle out'},{n:'Wall work if applicable',s:'5 min',t:'Underhook battles, get back to center'}]}
+    ]},
+    {title:'Conditioning',sub:'3-4 days/week',groups:[
+      {name:'Fight fitness',items:[{n:'Tabata 20s on 10s off x8',s:'4 rounds',t:'Burpees, sprawls, shadow box'},{n:'Heavy bag rounds',s:'5x3 min',t:'Pace yourself first 2 rounds'},{n:'Grappling rounds',s:'4x3 min',t:'90 sec rest, go live'},{n:'Sprints post-round',s:'5x20m after round 5',t:'Simulate finishing a fight tired'}]}
+    ]}
+  ]},
+  crossfit:{tabs:['Olympic lifts','Gymnastics moves','Benchmark WODs','Mobility'],data:[
+    {title:'Olympic lifts',sub:'3 days/week',groups:[
+      {name:'Snatch progressions',items:[{n:'Overhead squat',s:'4x5',t:'Snatch grip, wide, bar behind head in squat'},{n:'Snatch balance',s:'4x4',t:'Drop under fast, receive in squat'},{n:'Hang power snatch',s:'4x4',t:'Pull, shrug, pull under'},{n:'Full snatch',s:'4x3',t:'Full squat catch, stay over the bar'}]},
+      {name:'Clean & jerk',items:[{n:'Front squat',s:'4x5',t:'Elbows high throughout'},{n:'Hang power clean',s:'4x4',t:'Aggressive elbows through on the catch'},{n:'Full clean',s:'4x3',t:'Squat catch, stand, then jerk'},{n:'Split jerk',s:'4x4',t:'Dip-drive-push under, front shin vertical'}]}
+    ]},
+    {title:'Gymnastics moves',sub:'3 days/week',groups:[
+      {name:'Pull & push',items:[{n:'Kipping pull-up',s:'3x10',t:'Use the hip snap, not just arm pull'},{n:'Chest-to-bar pull-up',s:'3x6',t:'Pull sternum to bar'},{n:'Muscle-up progression',s:'3x5',t:'False grip on rings, aggressive pull, push through'},{n:'Handstand push-up',s:'3x6',t:'Kick up, head to mat, press to lockout'}]},
+      {name:'Core & skill',items:[{n:'Toes-to-bar',s:'3x10',t:'Kip, compress, touch bar simultaneously'},{n:'Double-under jump rope',s:'3x50',t:'Tight hands, jump a bit higher'},{n:'Wall walk',s:'3x5',t:'From push-up position to handstand on wall'},{n:'L-sit hold',s:'3x20 sec',t:''}]}
+    ]},
+    {title:'Benchmark WODs',sub:'Track these to measure progress',groups:[
+      {name:'The Girls',items:[{n:'Fran: 21-15-9 thrusters + pull-ups',s:'For time',t:'Go unbroken as long as possible'},{n:'Grace: 30 clean and jerks at 135/95',s:'For time',t:''},{n:'Helen: 3 rounds 400m run + 21 KB swings + 12 pull-ups',s:'For time',t:''},{n:'Diane: 21-15-9 deadlifts + handstand push-ups',s:'For time',t:''}]},
+      {name:'Hero WODs',items:[{n:'Murph: 1 mile + 100 pull-ups + 200 push-ups + 300 squats + 1 mile',s:'For time',t:'Partition as needed'},{n:'DT: 5 rounds 12 DL + 9 hang clean + 6 S2OH at 155/105',s:'For time',t:''}]}
+    ]},
+    {title:'Mobility',sub:'Daily - 10-15 min',groups:[
+      {name:'CF-specific mobility',items:[{n:'Thoracic spine foam roll',s:'2 min',t:'Arms crossed, work each segment'},{n:'Couch stretch hip flexors',s:'2 min each side',t:'Essential for heavy squats'},{n:'Ankle mobility work',s:'2 min each',t:'Drive knee over pinky toe'},{n:'Lat stretch with band',s:'90 sec each',t:'Overhead position for snatches'}]}
+    ]}
+  ]},
+  softball:{tabs:['Hitting','Pitching','Fielding','Base running'],data:[
+    {title:'Hitting',sub:'4 days/week',groups:[
+      {name:'Mechanics',items:[{n:'Tee work flat swing path',s:'20 cuts',t:'Hip rotation before hands, hips lead'},{n:'High tee low tee alternating',s:'20 cuts',t:'Adjust to pitch location'},{n:'Front toss soft toss',s:'20 swings',t:'Keep weight back until commitment'},{n:'Load and stride timing',s:'15 reps',t:'Stride early, swing late'}]},
+      {name:'Plate coverage',items:[{n:'Inside pitch pull drill',s:'15 swings',t:'Turn on it fast, stay inside the ball'},{n:'Outside pitch oppo drill',s:'15 swings',t:'Let it travel deep, push to opposite field'}]}
+    ]},
+    {title:'Pitching',sub:'Pitchers only - 3-4 days/week',groups:[
+      {name:'Mechanics',items:[{n:'Wrist snap drill no step',s:'20 reps',t:'Roll the wrist at the hip, all snap'},{n:'K-position drill',s:'15 reps',t:'Stop at K, check arm position'},{n:'Full windmill pitch',s:'15 reps',t:'Circle is perfect or it is off'},{n:'Walk-through pitch',s:'20 reps',t:'Add walk + gather before pitch'}]},
+      {name:'Pitches',items:[{n:'Fastball control',s:'20 reps',t:'Hit inside corner and outside corner alternating'},{n:'Change-up',s:'10 reps',t:'Same arm speed, different grip'},{n:'Drop ball',s:'10 reps',t:'Spin down aggressively at release'}]}
+    ]},
+    {title:'Fielding',sub:'3 days/week',groups:[
+      {name:'Ground balls',items:[{n:'Backhand grounders',s:'15 reps',t:'Drop step right, field behind right foot'},{n:'Forehand grounders',s:'15 reps',t:'Drop step left, stay low'},{n:'Charging slow rollers',s:'10 reps',t:'Approach at angle, field beside glove foot'}]},
+      {name:'Footwork & throws',items:[{n:'Glove side pivot + throw',s:'10 reps',t:'Field + footwork + accurate throw'},{n:'Double play footwork',s:'10 reps',t:'Touch base, clear, strong throw'},{n:'Outfield route running',s:'5 min',t:'Drop step, turn and run, not backpedal'}]}
+    ]},
+    {title:'Base running',sub:'2 days/week',groups:[
+      {name:'Speed & decisions',items:[{n:'60-foot sprint from plate',s:'6 reps',t:'Explosive start, do not look at ball out of box'},{n:'Rounding first on extra base',s:'6 reps',t:'Hit inside corner of bag, lean into turn'},{n:'Tagging up on fly ball',s:'5 reps',t:'Back foot on bag, go on contact'},{n:'Reading the defense walk-through',s:'5 min',t:'Where is ball, where can I advance'}]}
+    ]}
+  ]}
+};
+
+// ── NUTRITION ─────────────────────────────────────────────────────────
+function buildNutrition(p){
+  var r=p.restrict||[]; var f=p.foods||[];
+  var isVeg=r.includes('vegetarian')||r.includes('vegan');
+  var noLact=r.includes('lactose'); var noBeef=r.includes('nobeef');
+  var noPB=r.includes('nopb');
+  var bw=p.cweight||160; var goal=p.goal||'gain';
+  var sportNotes={
+    swimming:'Swimmers need extra carbs before pool sessions. Glycogen depletes fast in water.',
+    track:'Runners need high carb intake. Time carbs around workouts and prioritize iron-rich foods.',
+    golf:'Golf is lower intensity. Focus on sustained energy and hydration over 4+ hours on course.',
+    gymnastics:'Lean body composition matters. Focus on protein and micronutrients over pure calories.',
+    mma:'Combat sports often require weight management. Avoid crash cuts, slow and steady is safer.',
+    crossfit:'High volume CrossFit needs significant carbs. Eat more than you think you need.',
+    soccer:'Soccer players run 7-9 miles per game. Carb intake should be very high on game days.',
+    football:'Linemen need more calories. Skill positions prioritize protein and speed.'
+  };
+  var note=sportNotes[p.sport]||'Time meals around training sessions for best recovery and performance.';
+  var calReg,calGame,calRec,protTarget;
+  if(goal==='gain'){calReg=Math.round(bw*15.5);calGame=Math.round(bw*17);calRec=Math.round(bw*13.5);protTarget=Math.round(bw*1.0);}
+  else if(goal==='lean'){calReg=Math.round(bw*12.5);calGame=Math.round(bw*14);calRec=Math.round(bw*11);protTarget=Math.round(bw*1.1);}
+  else{calReg=Math.round(bw*14.5);calGame=Math.round(bw*16);calRec=Math.round(bw*12.5);protTarget=Math.round(bw*0.9);}
+  var milk=noLact?'oat milk':'whole milk';
+  var yogurt=noLact?'coconut yogurt':'Greek yogurt';
+  var nut2=noPB?'almond butter':'peanut butter';
+  var prot1=isVeg?'tofu or tempeh':(noBeef?'chicken breast':'chicken breast or lean beef');
+  var prot2=isVeg?'legumes or eggs':'chicken thighs or turkey';
+  var carb1=f.includes('pasta')?'pasta':f.includes('rice')?'white rice':'sweet potato';
+  return{
+    note:note,calReg:calReg,calGame:calGame,calRec:calRec,protTarget:protTarget,
+    regular:[
+      {t:'Breakfast',n:'Eggs + toast + fruit',d:'3 scrambled eggs, 2 slices toast with butter, piece of fruit, 1 cup '+milk,k:Math.round(calReg*0.22),p:'30g',c:'55g',fat:'14g'},
+      {t:'Mid-morning snack',n:yogurt+' + granola',d:'1 cup '+yogurt+', 3 tbsp granola, banana or berries',k:Math.round(calReg*0.12),p:'18g',c:'40g',fat:'6g'},
+      {t:'Lunch',n:prot1+' + '+carb1,d:'7 oz '+prot1+', 1.5 cups '+carb1+', roasted vegetables, olive oil',k:Math.round(calReg*0.27),p:'48g',c:'65g',fat:'16g'},
+      {t:'Pre-workout snack',n:'Bagel + '+nut2+' + '+milk,d:'1 bagel, 2 tbsp '+nut2+', 1 cup '+milk,k:Math.round(calReg*0.14),p:'16g',c:'58g',fat:'12g'},
+      {t:'Dinner (post-workout)',n:prot2+' + '+carb1+' + vegetables',d:'8 oz '+prot2+', 1.5 cups '+carb1+', mixed vegetables, olive oil',k:Math.round(calReg*0.28),p:'55g',c:'68g',fat:'18g'}
+    ],
+    game:[
+      {t:'Breakfast (3-4 hrs before)',n:'Oatmeal or bagel + eggs',d:'Large bowl of oats or 1 bagel with eggs and '+milk+' - high carb, low fat',k:Math.round(calGame*0.25),p:'28g',c:'80g',fat:'10g'},
+      {t:'1-2 hrs before',n:'Light carb + banana',d:'Fruit, energy bar, or toast with honey - easily digestible, no heavy foods',k:Math.round(calGame*0.10),p:'6g',c:'40g',fat:'2g'},
+      {t:'During (if 60+ min event)',n:'Sports drink or banana',d:'16 oz sports drink per hour or banana at halftime - maintain blood glucose',k:100,p:'0g',c:'25g',fat:'0g'},
+      {t:'Post-game within 30 min',n:'Protein + fast carbs',d:'Shake with '+milk+' + banana, or '+yogurt+' with granola - the recovery window matters most',k:Math.round(calGame*0.18),p:'35g',c:'55g',fat:'8g'},
+      {t:'Full recovery meal 1-2 hrs after',n:prot2+' + '+carb1+' + greens',d:'8 oz '+prot2+', 2 cups '+carb1+', large side salad, olive oil - rebuild what you spent',k:Math.round(calGame*0.32),p:'58g',c:'75g',fat:'18g'}
+    ],
+    recovery:[
+      {t:'Breakfast',n:'Light eggs + fruit',d:'2 eggs any style, 1 slice toast or fruit, 1 cup '+milk,k:Math.round(calRec*0.25),p:'24g',c:'38g',fat:'12g'},
+      {t:'Lunch',n:prot1+' salad or light bowl',d:'6 oz '+prot1+', large salad with vegetables, olive oil dressing, small side of '+carb1,k:Math.round(calRec*0.32),p:'44g',c:'45g',fat:'16g'},
+      {t:'Snack',n:yogurt+' + fruit',d:'1 cup '+yogurt+', berries or banana',k:Math.round(calRec*0.16),p:'18g',c:'32g',fat:'4g'},
+      {t:'Dinner',n:'Light '+prot2+' + vegetables',d:'6 oz '+prot2+', steamed vegetables, small portion of '+carb1,k:Math.round(calRec*0.30),p:'46g',c:'42g',fat:'14g'}
+    ]
+  };
+}
+
+// ── ONBOARDING ────────────────────────────────────────────────────────
+var obStep=0; var OB_STEPS=5;
+var obData={sport:'',name:'',age:'',height:'',cweight:160,gweight:175,goal:'gain',level:'intermediate',tryout:'',schedule:'school',equip:[],days:'5',restrict:[],foods:[]};
+
+function buildSportGrid(){
+  var g=document.getElementById('sport-grid');
+  var html='';
+  Object.keys(SPORTS).forEach(function(key){
+    var s=SPORTS[key];
+    html+='<div class="sport-card" id="sport-'+key+'" onclick="selectSport(\''+key+'\')">';
+    html+='<div class="sport-emoji">'+s.emoji+'</div>';
+    html+='<div class="sport-name">'+s.name+'</div></div>';
+  });
+  g.innerHTML=html;
+}
+function selectSport(key){
+  document.querySelectorAll('.sport-card').forEach(function(c){c.classList.remove('selected');});
+  document.getElementById('sport-'+key).classList.add('selected');
+  obData.sport=key;
+}
+function buildDots(){
+  var c=document.getElementById('ob-dots');
+  var html='';
+  for(var i=0;i<OB_STEPS;i++) html+='<div class="ob-step-dot" id="dot-'+i+'"></div>';
+  c.innerHTML=html;
+  updateDots();
+}
+function updateDots(){
+  for(var i=0;i<OB_STEPS;i++) document.getElementById('dot-'+i).classList.toggle('done',i<=obStep);
+}
+function initChips(){
+  document.querySelectorAll('.ob-chips').forEach(function(container){
+    var multi=['chips-equip','chips-restrict','chips-foods'].includes(container.id);
+    container.querySelectorAll('.ob-chip').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        if(multi){
+          btn.classList.toggle('selected');
+          if(btn.dataset.val==='none'&&btn.classList.contains('selected'))
+            container.querySelectorAll('.ob-chip').forEach(function(b){if(b!==btn)b.classList.remove('selected');});
+          else if(btn.dataset.val!=='none'){var none=container.querySelector('[data-val="none"]');if(none)none.classList.remove('selected');}
+        } else {
+          container.querySelectorAll('.ob-chip').forEach(function(b){b.classList.remove('selected');});
+          btn.classList.add('selected');
+        }
+      });
+    });
+  });
+}
+function getChips(id){return Array.from(document.querySelectorAll('#'+id+' .ob-chip.selected')).map(function(b){return b.dataset.val;});}
+function getChip(id){return getChips(id)[0]||'';}
+function obValidate(){
+  if(obStep===0) return !!obData.sport;
+  if(obStep===1){var n=document.getElementById('ob-name').value.trim();var cw=document.getElementById('ob-cweight').value;return n.length>0&&cw>0&&getChip('chips-goal');}
+  if(obStep===2) return getChip('chips-schedule')&&getChip('chips-days');
+  return true;
+}
+function obNext(){
+  if(!obValidate()) return;
+  if(obStep===1){
+    obData.name=document.getElementById('ob-name').value.trim();
+    obData.age=document.getElementById('ob-age').value;
+    obData.height=document.getElementById('ob-height').value;
+    obData.cweight=parseFloat(document.getElementById('ob-cweight').value)||160;
+    obData.gweight=parseFloat(document.getElementById('ob-gweight').value)||(obData.cweight+15);
+    obData.goal=getChip('chips-goal'); obData.level=getChip('chips-level')||'intermediate';
+  } else if(obStep===2){
+    obData.tryout=document.getElementById('ob-tryout').value;
+    obData.schedule=getChip('chips-schedule'); obData.equip=getChips('chips-equip');
+    obData.days=getChip('chips-days');
+  } else if(obStep===3){
+    obData.restrict=getChips('chips-restrict'); obData.foods=getChips('chips-foods');
+  }
+  if(obStep<OB_STEPS-1){
+    document.getElementById('ob-step-'+obStep).classList.remove('active');
+    obStep++;
+    document.getElementById('ob-step-'+obStep).classList.add('active');
+    updateDots();
+    if(obStep===OB_STEPS-1) buildSummary();
+    document.getElementById('ob-back').style.display='inline-block';
+    document.getElementById('ob-next').textContent=obStep===OB_STEPS-1?'Launch my plan '+SPORTS[obData.sport].emoji:'Continue';
+  } else {
+    lsSet('ap_profile',obData); lsSet('ap_setup',true); launchApp();
+  }
+}
+function obBack(){
+  if(obStep===0) return;
+  document.getElementById('ob-step-'+obStep).classList.remove('active');
+  obStep--;
+  document.getElementById('ob-step-'+obStep).classList.add('active');
+  updateDots();
+  document.getElementById('ob-next').textContent='Continue';
+  if(obStep===0) document.getElementById('ob-back').style.display='none';
+}
+function buildSummary(){
+  var s=SPORTS[obData.sport]; var goalMap={gain:'Gain weight & muscle',maintain:'Maintain & get stronger',lean:'Lean out & stay athletic'};
+  var tryStr=obData.tryout?new Date(obData.tryout+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Not set';
+  document.getElementById('ob-summary-title').textContent=obData.name+"'s plan is ready.";
+  document.getElementById('ob-summary').innerHTML=
+    '<div><strong style="color:var(--text)">Sport:</strong> '+s.emoji+' '+s.name+'</div>'+
+    '<div><strong style="color:var(--text)">Athlete:</strong> '+obData.name+(obData.age?' · Age '+obData.age:'')+(obData.height?' · '+obData.height:'')+'</div>'+
+    '<div><strong style="color:var(--text)">Weight:</strong> '+obData.cweight+' → '+obData.gweight+' lbs</div>'+
+    '<div><strong style="color:var(--text)">Goal:</strong> '+(goalMap[obData.goal]||obData.goal)+'</div>'+
+    '<div><strong style="color:var(--text)">Season date:</strong> '+tryStr+'</div>'+
+    '<div><strong style="color:var(--text)">Training days/week:</strong> '+obData.days+'</div>'+
+    '<div><strong style="color:var(--text)">Restrictions:</strong> '+(obData.restrict.length?obData.restrict.join(', '):'None')+'</div>';
+}
+
+// ── LAUNCH ────────────────────────────────────────────────────────────
+function launchApp(){
+  document.getElementById('onboard').classList.add('hidden');
+  document.getElementById('main-nav').style.display='flex';
+  var p=lsGet('ap_profile',{});
+  applyAccent(p.sport); updateHome(p); goTo('home');
+}
+function applyAccent(sportKey){
+  var s=SPORTS[sportKey];
+  if(s&&s.color) document.documentElement.style.setProperty('--accent',s.color);
+}
+function updateHome(p){
+  if(!p||!p.name) return;
+  var s=SPORTS[p.sport]||SPORTS.basketball;
+  document.getElementById('home-emoji').textContent=s.emoji;
+  document.getElementById('home-hero').style.background=s.grad;
+  document.getElementById('home-label').textContent=p.name+"'s "+s.name+' plan';
+  document.getElementById('home-sub').textContent=(p.height||'')+(p.height?' · ':'')+p.cweight+' lbs → '+p.gweight+' lbs · '+s.focus;
+  document.getElementById('skills-icon').textContent=s.emoji;
+  if(p.tryout){var days=Math.ceil((new Date(p.tryout+'T12:00:00')-new Date())/864e5);document.getElementById('home-badge').textContent=days>0?days+' days to season':'Season time!';}
+  var bw=p.cweight||160; var goal=p.goal||'gain'; var cal,prot;
+  if(goal==='gain'){cal=Math.round(bw*15)+'–'+Math.round(bw*16);prot=Math.round(bw*0.9)+'–'+Math.round(bw*1.0)+'g';}
+  else if(goal==='lean'){cal=Math.round(bw*12)+'–'+Math.round(bw*13);prot=Math.round(bw*1.0)+'–'+Math.round(bw*1.1)+'g';}
+  else{cal=Math.round(bw*14)+'–'+Math.round(bw*15);prot=Math.round(bw*0.85)+'–'+Math.round(bw*0.95)+'g';}
+  document.getElementById('ht-cal').innerHTML=cal+'<span class="stat-unit"> kcal</span>';
+  document.getElementById('ht-prot').innerHTML=prot;
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('screen-'+screen).classList.add('active');
+  var nb=document.getElementById('nav-'+screen); if(nb) nb.classList.add('active');
+  if(screen==='workouts') renderWorkout();
+  if(screen==='skills') renderSkillTabs();
+  if(screen==='nutrition'){mealTab='regular';syncMealTabs();renderMeals();}
+  if(screen==='progress') renderProgress();
+  if(screen==='settings') renderSettings();
+}
+
+// ── WORKOUTS ──────────────────────────────────────────────────────────
+var activePhase='regular'; var activeDayIdx=0;
+var checked=lsGet('ap_checked',{});
+function saveChecked(){lsSet('ap_checked',checked);}
+function setPhase(p){
+  activePhase=p; activeDayIdx=0;
+  document.getElementById('phase-reg').classList.toggle('active',p==='regular');
+  document.getElementById('phase-int').classList.toggle('active',p==='intense');
+  renderWorkout();
+}
+function setDay(i){activeDayIdx=i;renderWorkout();}
+function toggleEx(key,id){
+  if(!checked[key]) checked[key]={};
+  checked[key][id]=!checked[key][id]; saveChecked(); renderWorkout();
+}
+function renderWorkout(){
+  var p=lsGet('ap_profile',{}); var sport=p.sport||'basketball';
+  var days=WORKOUTS[sport]||WORKOUTS.basketball;
+  var d=days[activeDayIdx%days.length];
+  var key=sport+'_'+activePhase+'_'+activeDayIdx;
+  if(!checked[key]) checked[key]={};
+  var total=0,done=0;
+  d.sections.forEach(function(s){s.items.forEach(function(){total++;});});
+  Object.values(checked[key]).forEach(function(v){if(v)done++;});
+  var pct=total?Math.round(done/total*100):0;
+  var bColor=function(b){return b==='strength'?'badge-green':b==='cardio'?'badge-blue':'badge-gray';};
+  var bLabel=function(b){return b==='strength'?'Strength':b==='cardio'?'Conditioning':'Rest';};
+  document.getElementById('workout-sub').textContent=(SPORTS[sport]||SPORTS.basketball).name+' · Tap to check off';
+  document.getElementById('day-tabs').innerHTML=days.map(function(day,i){
+    return '<button class="pill-tab '+(i===activeDayIdx?'active':'')+'" onclick="setDay('+i+')">'+day.label+'</button>';
+  }).join('');
+  var html='<div class="card" style="margin-top:14px"><div class="card-pad" style="padding-bottom:8px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="card-title">'+d.title+'</div><div class="card-sub">'+d.sub+'</div></div><span class="badge '+bColor(d.badge)+'">'+bLabel(d.badge)+'</span></div></div><div class="prog-label">'+done+'/'+total+' completed</div><div class="prog-wrap"><div class="prog-bar" style="width:'+pct+'%"></div></div><div style="height:10px"></div>';
+  var idx=0;
+  d.sections.forEach(function(s){
+    html+='<div class="sec">'+s.name+'</div><div class="ex-list">';
+    s.items.forEach(function(item){
+      var id=key+'_'+idx; var isDone=!!checked[key][id];
+      html+='<div class="ex-row"><div class="chk '+(isDone?'done':'')+'" onclick="toggleEx(\''+key+'\',\''+id+'\')"></div><div class="ex-info"><div class="ex-name '+(isDone?'done':'')+'">'+(item.n||item)+'</div>'+(item.t?'<div class="ex-tip">'+item.t+'</div>':'')+'</div><span class="ex-sets">'+(item.s||'')+'</span></div>';
+      idx++;
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  document.getElementById('workout-content').innerHTML=html;
+}
+
+// ── SKILLS ────────────────────────────────────────────────────────────
+var activeSkillTab=0; var skillChecked=lsGet('ap_skills',{});
+function saveSkill(){lsSet('ap_skills',skillChecked);}
+function toggleSkill(key,id){
+  if(!skillChecked[key]) skillChecked[key]={};
+  skillChecked[key][id]=!skillChecked[key][id]; saveSkill(); renderSkillContent();
+}
+function renderSkillTabs(){
+  var p=lsGet('ap_profile',{}); var sport=p.sport||'basketball';
+  var skills=SKILLS[sport]||SKILLS.basketball;
+  document.getElementById('skills-sub').textContent=(SPORTS[sport]||SPORTS.basketball).skillLabel+' · Tap to check off';
+  document.getElementById('skill-tabs').innerHTML=skills.tabs.map(function(t,i){
+    return '<button class="pill-tab '+(i===activeSkillTab?'active':'')+'" onclick="setSkillTab('+i+')">'+t+'</button>';
+  }).join('');
+  renderSkillContent();
+}
+function setSkillTab(i){activeSkillTab=i;renderSkillTabs();}
+function renderSkillContent(){
+  var p=lsGet('ap_profile',{}); var sport=p.sport||'basketball';
+  var skills=SKILLS[sport]||SKILLS.basketball;
+  var d=skills.data[activeSkillTab];
+  if(!d){document.getElementById('skill-content').innerHTML='';return;}
+  var key='skill_'+sport+'_'+activeSkillTab;
+  if(!skillChecked[key]) skillChecked[key]={};
+  var total=0,done=0;
+  d.groups.forEach(function(g){g.items.forEach(function(){total++;});});
+  Object.values(skillChecked[key]).forEach(function(v){if(v)done++;});
+  var pct=total?Math.round(done/total*100):0;
+  var html='<div class="card" style="margin-top:14px"><div class="card-pad" style="padding-bottom:8px"><div class="card-title">'+d.title+'</div><div class="card-sub">'+d.sub+'</div></div><div class="prog-label">'+done+'/'+total+' completed today</div><div class="prog-wrap"><div class="prog-bar" style="width:'+pct+'%"></div></div><div style="height:10px"></div>';
+  var idx=0;
+  d.groups.forEach(function(g){
+    html+='<div class="sec">'+g.name+'</div><div class="ex-list">';
+    g.items.forEach(function(item){
+      var id=key+'_'+idx; var isDone=skillChecked[key]&&skillChecked[key][id];
+      html+='<div class="ex-row"><div class="chk '+(isDone?'done':'')+'" onclick="toggleSkill(\''+key+'\',\''+id+'\')"></div><div class="ex-info"><div class="ex-name '+(isDone?'done':'')+'">'+(item.n||item)+'</div>'+(item.t?'<div class="ex-tip">'+item.t+'</div>':'')+'</div><span class="ex-sets">'+(item.s||'')+'</span></div>';
+      idx++;
+    });
+    html+='</div>';
+  });
+  html+='</div>';
+  document.getElementById('skill-content').innerHTML=html;
+}
+
+// ── NUTRITION ─────────────────────────────────────────────────────────
+var mealTab='regular';
+function setMealTab(t){mealTab=t;syncMealTabs();renderMeals();}
+function syncMealTabs(){
+  document.querySelectorAll('#meal-tabs .pill-tab').forEach(function(el,i){
+    el.classList.toggle('active',['regular','game','recovery'][i]===mealTab);
+  });
+}
+function renderMeals(){
+  var p=lsGet('ap_profile',{}); var n=buildNutrition(p);
+  var meals=n[mealTab]||n.regular;
+  var tabCals={regular:n.calReg,game:n.calGame,recovery:n.calRec};
+  var sport=p.sport||'basketball';
+  document.getElementById('nutr-sub').textContent='Personalized for '+(SPORTS[sport]||SPORTS.basketball).name+' · '+(p.name||'you');
+  var tabTitle=mealTab==='game'?'Game / Race day':mealTab==='recovery'?'Recovery day':'Training day';
+  var html='<div class="card" style="margin-top:14px"><div class="card-pad" style="padding-bottom:8px"><div class="card-title">'+tabTitle+'</div><div class="card-sub" style="margin-top:4px">'+n.note+'</div></div>';
+  meals.forEach(function(m){
+    html+='<div class="meal-block"><div class="meal-header"><span class="meal-time">'+m.t+'</span><span class="meal-kcal">'+m.k+' kcal</span></div><div class="meal-name">'+m.n+'</div><div class="meal-detail">'+m.d+'</div><div class="macro-row"><span class="mpill mp-p">protein '+m.p+'</span><span class="mpill mp-c">carbs '+m.c+'</span><span class="mpill mp-f">fat '+m.fat+'</span></div></div>';
+  });
+  html+='<div class="total-bar"><span>Daily target</span><span>~'+tabCals[mealTab]+' kcal · '+n.protTarget+'g protein</span></div></div>';
+  document.getElementById('meal-content').innerHTML=html;
+}
+
+// ── PROGRESS ─────────────────────────────────────────────────────────
+var weightLog=lsGet('ap_weights',[]);
+function saveWeights(){lsSet('ap_weights',weightLog);}
+function logWeight(){
+  var val=parseFloat(document.getElementById('weight-in').value);
+  if(isNaN(val)||val<50||val>500) return;
+  var today=new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  weightLog.unshift({date:today,lbs:val});
+  if(weightLog.length>20) weightLog=weightLog.slice(0,20);
+  saveWeights(); document.getElementById('weight-in').value=''; renderProgress();
+}
+function deleteWeight(i){weightLog.splice(i,1);saveWeights();renderProgress();}
+function renderProgress(){
+  var p=lsGet('ap_profile',{}); var cw=p.cweight||150; var gw=p.gweight||170;
+  var diff=gw-cw;
+  var milestones=[
+    {lbs:Math.round(cw+diff*0.25),label:'25% of goal reached 🔥'},
+    {lbs:Math.round(cw+diff*0.5),label:'Halfway there 💪'},
+    {lbs:Math.round(cw+diff*0.75),label:'Almost there, final push'},
+    {lbs:gw,label:'Goal achieved! 🏆'}
+  ];
+  var latest=weightLog.length?weightLog[0].lbs:cw;
+  var pct=diff>0?Math.min(100,Math.round((latest-cw)/diff*100)):0;
+  document.getElementById('progress-target').textContent=cw+' → '+gw+' lbs · '+pct+'% of goal';
+  var logHtml='';
+  if(!weightLog.length){
+    logHtml='<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">No entries yet. Log every week to track progress.</div>';
+  } else {
+    weightLog.forEach(function(e,i){
+      var prev=weightLog[i+1]; var delta=prev?e.lbs-prev.lbs:null;
+      logHtml+='<div class="weight-entry"><div style="font-size:12px;color:var(--text2)">'+e.date+'</div><div style="display:flex;align-items:baseline;gap:8px">'+(delta!==null?'<span class="'+(delta>=0?'delta-up':'delta-down')+'">'+(delta>=0?'+':'')+delta.toFixed(1)+'</span>':'')+'<span style="font-family:var(--font-display);font-size:20px;font-weight:700;color:var(--text)">'+e.lbs+'</span><span style="font-size:12px;color:var(--text2)">lbs</span><span style="font-size:18px;color:var(--text3);cursor:pointer;padding:0 4px" onclick="deleteWeight('+i+')">×</span></div></div>';
+    });
+  }
+  document.getElementById('weight-log').innerHTML=logHtml;
+  var mHtml='';
+  milestones.forEach(function(m){
+    var reached=latest>=m.lbs;
+    mHtml+='<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--border)"><div style="width:22px;height:22px;border-radius:50%;border:2px solid '+(reached?'var(--accent)':'var(--border)')+';background:'+(reached?'var(--accent)':'none')+';display:flex;align-items:center;justify-content:center;flex-shrink:0">'+(reached?'<span style="color:#000;font-size:12px;font-weight:700">✓</span>':'')+'</div><span style="flex:1;font-size:14px;color:'+(reached?'var(--text)':'var(--text2)')+'">'+m.label+'</span><span style="font-family:var(--font-display);font-size:16px;font-weight:700;color:'+(reached?'var(--accent)':'var(--text3)')+'">≥'+m.lbs+' lbs</span></div>';
+  });
+  document.getElementById('milestones').innerHTML=mHtml;
+}
+
+// ── SETTINGS ─────────────────────────────────────────────────────────
+function renderSettings(){
+  var p=lsGet('ap_profile',{});
+  if(!p||!p.name){document.getElementById('settings-profile').innerHTML='<div class="card-pad" style="padding-top:0;font-size:13px;color:var(--text2)">No profile found.</div>';return;}
+  var s=SPORTS[p.sport]||SPORTS.basketball;
+  var goalMap={gain:'Gain weight & muscle',maintain:'Maintain & get stronger',lean:'Lean out & stay athletic'};
+  var tryStr=p.tryout?new Date(p.tryout+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}):'Not set';
+  var rows=[
+    {label:'Sport',val:s.emoji+' '+s.name},{label:'Name',val:p.name},
+    {label:'Height',val:p.height||'Not set'},{label:'Current weight',val:p.cweight?p.cweight+' lbs':'Not set'},
+    {label:'Goal weight',val:p.gweight?p.gweight+' lbs':'Not set'},{label:'Goal',val:goalMap[p.goal]||p.goal},
+    {label:'Level',val:p.level||'Not set'},{label:'Season date',val:tryStr},
+    {label:'Schedule',val:p.schedule||'Not set'},{label:'Training days/wk',val:p.days||'Not set'},
+    {label:'Equipment',val:p.equip&&p.equip.length?p.equip.join(', '):'Not set'},
+    {label:'Restrictions',val:p.restrict&&p.restrict.length?p.restrict.join(', '):'None'}
+  ];
+  document.getElementById('settings-profile').innerHTML=rows.map(function(r){
+    return '<div class="settings-row"><span class="settings-label">'+r.label+'</span><span class="settings-val">'+r.val+'</span></div>';
+  }).join('');
+}
+function resetApp(){if(!confirm('Reset all data and start over?')) return;localStorage.clear();location.reload();}
+
+// ── INIT ──────────────────────────────────────────────────────────────
+buildSportGrid();
+buildDots();
+initChips();
+document.getElementById('ob-back').style.display='none';
+if(lsGet('ap_setup',false)){
+  launchApp();
+} else {
+  document.getElementById('main-nav').style.display='none';
+}
+
+</script>
+</body>
+</html>
